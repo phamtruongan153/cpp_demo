@@ -1,0 +1,14 @@
+{
+ "researcher": {
+  "tools": " Read, Grep, Glob, Write, Edit, Skill",
+  "sum": "1bde9f1f10069b0ea1681fb19a4257778a9d171bd28d68abef6d5cb5cd5c89f2"
+ },
+ "writer": {
+  "tools": " Read, Grep, Glob, Write, Edit, Skill",
+  "sum": "36d6f02b0576b11f01687e06ef933d857d7e416321404b644d42d429ca8f11de"
+ },
+ "reviewer": {
+  "tools": " Read, Grep, Glob, Skill",
+  "sum": "de76432276f371953ded15b9191913f7a7fbcfa18fed7f55505cebbad0ec47e9"
+ }
+}

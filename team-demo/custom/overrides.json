@@ -1,0 +1,22 @@
+{
+ "off": {
+  "researcher": [
+   "skill:check-report",
+   "skill:test",
+   "tool:Edit"
+  ],
+  "writer": [
+   "skill:test",
+   "skill:write-report",
+   "tool:Read"
+  ],
+  "reviewer": [
+   "skill:test"
+  ],
+  "test": [
+   "skill:check-report",
+   "tool:Grep"
+  ]
+ },
+ "on": {}
+}

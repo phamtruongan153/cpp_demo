@@ -98,6 +98,7 @@ dialog>header{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1rem;padd
 .switch i::after{content:"";position:absolute;left:2px;top:2px;width:calc(1.4rem - 4px);height:calc(1.4rem - 4px);border-radius:50%;background:var(--white);transition:transform .2s}
 .switch input:checked+i{background:var(--c,var(--blue))}.switch input:checked+i::after{transform:translateX(1.1rem)}.switch input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
 .panel{padding:1rem 1.4rem;border-top:1px solid var(--line)}.panel h3{margin:0 0 .4rem;font-size:1.02rem}
+.skill-name{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.skill-name:hover{text-decoration:underline}
 .note{color:var(--soft);font-size:.9rem}.row{display:flex;gap:1rem;flex-wrap:wrap}.row>div{flex:1;min-width:14rem}
 label.f{display:block;font-weight:600;margin:.6rem 0 .2rem}small{color:var(--faint);font-weight:400}
 .check{display:inline-block;margin:.15rem .8rem .15rem 0;font-weight:400}
@@ -139,9 +140,9 @@ dialog footer{padding:.7rem 1.4rem .9rem;font-size:.86rem;color:var(--soft);bord
 <dialog id="setup" aria-labelledby="setupT"><header><h2 id="setupT">Cài đặt team</h2><p>Chọn skill, công cụ, MCP cho từng thành viên, và thêm rule, skill, thành viên mới.</p><div class="tools"><button class="btn main" data-close>Đóng</button></div></header>
 <div class="sheet" tabindex="-1">
   <div id="matrix"></div>
-  <section class="adds"><h3>Thêm vào team</h3><div class="add-grid"><button class="add-card" id="addRule"><i>§</i><b>Rule</b><span>Quy tắc chung cho cả team</span></button><button class="add-card" id="addSkill"><i>✦</i><b>Skill</b><span>Cách làm một việc</span></button><button class="add-card" id="addRole"><i>☺</i><b>Thành viên</b><span>Teammate mới</span></button><button class="add-card" id="addMcp"><i>⚡</i><b>MCP</b><span>Nối dịch vụ ngoài</span></button></div></section>
+<section class="adds"><h3>Thêm vào team</h3><div class="add-grid"><button class="add-card" id="addRule"><i>§</i><b>Rule</b><span>Quy tắc chung cho cả team</span></button><button class="add-card" id="addSkill"><i>✦</i><b>Skill</b><span>Cách làm một việc</span></button><button class="add-card" id="addRole"><i>☺</i><b>Thành viên</b><span>Teammate mới</span></button><button class="add-card" id="addMcp"><i>⚡</i><b>MCP</b><span>Nối dịch vụ ngoài</span></button></div></section>
 <dialog class="form" id="ruleForm"><div class="in"><h3>Thêm rule</h3><p class="note">Mỗi dòng một rule, áp dụng cho cả team. Không thay được rule an toàn mặc định.</p><textarea id="rules" style="min-height:8rem" placeholder="- Câu trả lời mở đầu bằng một dòng TL;DR.&#10;- Mọi con số phải có nguồn."></textarea>
-      <p><button class="btn main" id="saveRules">Lưu rule</button> <button class="btn" data-cancel="ruleForm">Hủy</button></p></div></dialog><dialog class="form" id="skillForm"><div class="in"><h3>Thêm skill</h3><p class="note">Skill mặc định (chỉ đọc): <span id="defSkills"></span></p><p class="have">Đã thêm</p><ul class="l" id="skillList"></ul>
+      <p><button class="btn main" id="saveRules">Lưu rule</button> <button class="btn" data-cancel="ruleForm">Hủy</button></p></div></dialog><dialog class="form" id="skillForm"><div class="in"><h3>Thêm skill</h3><p class="note">Skill mặc định (chỉ đọc): <span id="defSkills"></span></p><details class="have-list"><summary>Đã thêm (<span id="skillCount">0</span>)</summary><ul class="l" id="skillList"></ul></details>
       <div class="row"><div><label class="f">Tên skill <small>chữ thường, số, gạch ngang</small></label><input type="text" id="sName" placeholder="improve-page"></div>
       <div><label class="f">Mô tả <small>làm gì, và dùng khi nào</small></label><input type="text" id="sDesc" placeholder="Turn a weak point into wording ready to paste. Use after reviewing pages."></div></div>
       <label class="f">Hướng dẫn cho team <small>tiêu đề, các bước có đậm ý chính, rồi điều không được làm</small></label>
@@ -312,6 +313,8 @@ document.addEventListener('click',async e=>{
   if(e.target.matches('[data-close]'))e.target.closest('dialog').close();
   if(e.target.tagName==='DIALOG')e.target.close();
   if(d.f){e.preventDefault();const v=$('#view');try{const j=await api('/api/file?name='+encodeURIComponent(d.f));v.textContent=j.text;v.hidden=false}catch(x){say(x.message,true)}}
+  if(d.viewSkill){const n=d.viewSkill;openSkills.has(n)?openSkills.delete(n):openSkills.add(n);renderSet()}
+  if(d.saveSkill){const row=e.target.closest('tr'),n=d.saveSkill;try{const j=await api('/api/skill',{name:n,description:row.querySelector('.sd').value,body:row.querySelector('.sb').value});openSkills.delete(n);say('Đã lưu skill '+n+'.'+(j.applied?'\n'+j.applied:''));await loadSet()}catch(x){say(x.message,true)}}
   if(d.cancel)$('#'+d.cancel).close();
   if(d.es){fillSkill(S.skills.find(s=>s.name===d.es));show('skillForm')}
   if(d.er){fillRole(S.roles.find(r=>r.name===d.er));show('roleForm')}
@@ -330,19 +333,25 @@ async function loadSet(){[S,M]=await Promise.all([api('/api/state'),api('/api/ma
 const chips=a=>a.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')||'(không có)';
 function checks(id,all,on){$(id).innerHTML=all.map(x=>'<label class="check"><input type="checkbox" value="'+esc(x)+'"'+(on.includes(x)?' checked':'')+'> '+esc(x)+'</label>').join('')||'<span class="note">(chưa có)</span>'}
 const picked=id=>[...document.querySelectorAll(id+' input:checked')].map(i=>i.value);
+const openSkills=new Set();
+/* Hàng sửa nội dung skill: mô tả và toàn bộ hướng dẫn SKILL.md, lưu ngay tại chỗ. */
+function skillEditRow(c,span){return '<tr class="skill-edit"><td colspan="'+span+'">'
+  +'<label>Mô tả<br><input class="sd" style="width:100%" value="'+esc(c.description)+'"></label>'
+  +'<label>Hướng dẫn (SKILL.md)<br><textarea class="sb" rows="16" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:.85rem">'+esc(c.body)+'</textarea></label>'
+  +'<p><button class="btn main" data-save-skill="'+esc(c.name)+'">Lưu skill</button></p></td></tr>'}
 function renderSet(){
   const head='<thead><tr><th></th>'+M.members.map(m=>'<th style="--c:'+cast(m.name).color+'">'+head_(m.name)+esc(m.name)+(m.custom?' <span class="chip">thêm</span>':'')+'</th>').join('')+'</tr></thead>';
-  const grantable=item=>/^(mcp:|tool:Web)/.test(item);
-  const cell=(m,item,has)=>{if(!has&&!grantable(item))return '<td class="na" title="Công cụ file (đọc, ghi, sửa) thuộc về vai trò nên không đổi ở đây. Muốn khác, tạo vai trò riêng ở phần Thêm thành viên.">–</td>';
+  const cell=(m,item,has)=>{
     const off=(M.off[m.name]||[]).includes(item),given=((M.on||{})[m.name]||[]).includes(item),checked=has?!off:given;
     return '<td style="--c:'+cast(m.name).color+'"><label class="switch"><input type="checkbox" role="switch" data-m="'+esc(m.name)+'" data-i="'+esc(item)+'"'+(checked?' checked':'')+'><i></i></label></td>'};
   const grp=t=>'<tr class="group"><th colspan="'+(M.members.length+1)+'">'+t+'</th></tr>';
-  let rows=grp('Skill')+M.skills.map(s=>'<tr><td>'+esc(s)+'</td>'+M.members.map(m=>cell(m,'skill:'+s,true)).join('')+'</tr>').join('');
+  let rows=grp('Skill')+M.skills.map(s=>{const c=S.skills.find(x=>x.name===s),open=c&&openSkills.has(s);let r='<tr><td>'+(c?'<button class="skill-name" data-view-skill="'+esc(s)+'" aria-expanded="'+(open?'true':'false')+'">'+esc(s)+' '+(open?'▾':'▸')+'</button>':esc(s))+'</td>'+M.members.map(m=>cell(m,'skill:'+s,(m.skills||[]).includes(s))).join('')+'</tr>';if(open)r+=skillEditRow(c,M.members.length+1);return r}).join('');
   rows+=grp('Công cụ')+M.tools.map(t=>'<tr><td>'+t+'</td>'+M.members.map(m=>cell(m,'tool:'+t,m.tools.includes(t))).join('')+'</tr>').join('');
   rows+=grp('MCP')+(M.mcp.length?M.mcp.map(s=>'<tr><td>'+esc(s)+'</td>'+M.members.map(m=>cell(m,'mcp:'+s,m.tools.includes('mcp__'+s+'__*'))).join('')+'</tr>').join(''):'<tr><td colspan="'+(M.members.length+1)+'" class="note">Chưa có MCP server. Thêm ở phần MCP server bên dưới.</td></tr>');
   $('#matrix').innerHTML='<table>'+head+'<tbody>'+rows+'</tbody></table>';
   $('#rules').value=S.rules;$('#defSkills').innerHTML=chips(S.defaultSkills);$('#defRoles').innerHTML=chips(S.defaultRoles);
-  $('#skillList').innerHTML=S.skills.map(s=>'<li><b>'+esc(s.name)+'</b>: '+esc(s.description)+' <button class="btn" data-es="'+esc(s.name)+'">Sửa</button> <button class="btn del" data-ds="'+esc(s.name)+'">Xóa</button></li>').join('')||'<li class="note">Chưa có skill nào.</li>';
+  $('#skillCount').textContent=S.skills.length;
+  $('#skillList').innerHTML=S.skills.map(s=>'<li><details><summary><b>'+esc(s.name)+'</b></summary><p class="note">'+esc(s.description)+'</p><p><button class="btn" data-es="'+esc(s.name)+'">Sửa</button> <button class="btn del" data-ds="'+esc(s.name)+'">Xóa</button></p></details></li>').join('')||'<li class="note">Chưa có skill nào.</li>';
   $('#roleList').innerHTML=S.roles.map(r=>'<li><b>'+esc(r.name)+'</b>: '+esc(r.description)+' <button class="btn" data-er="'+esc(r.name)+'">Sửa</button> <button class="btn del" data-dr="'+esc(r.name)+'">Xóa</button></li>').join('')||'<li class="note">Chưa có thành viên thêm.</li>';
   $('#mcpList').innerHTML=S.mcp.map(m=>'<li><b>'+esc(m.name)+'</b>: <code>'+esc(m.command+' '+m.args.join(' '))+'</code> <button class="btn del" data-dm="'+esc(m.name)+'">Xóa</button></li>').join('')||'<li class="note">Chưa có MCP server.</li>';
   checks('#rTools',S.tools,picked('#rTools'));checks('#rMcp',S.mcp.map(m=>m.name),picked('#rMcp'));checks('#rSkills',S.allSkills,picked('#rSkills'))}

@@ -7,7 +7,7 @@ Một agent team nhỏ để thử bộ cấu hình mặc định: 3 role (`rese
 Mở Terminal, vào thư mục này:
 
 ```bash
-cd /Users/macos/Documents/proj_cpp_demo/team-demo
+cd duong-dan-toi/team-demo
 ```
 
 Kiểm tra còn thiếu gì:
@@ -17,6 +17,8 @@ Kiểm tra còn thiếu gì:
 ```
 
 Chưa đăng nhập thì chạy `claude auth login`.
+
+Ngôn ngữ của team chọn bằng cờ, thêm vào bất kỳ lệnh nào: `--vi` (mặc định), `--ja` hoặc `--en`. Ví dụ `./run-team.sh --ja "Kênh nào hài lòng thấp nhất?"`.
 
 ## Demo 1: Thử quyền (làm trước)
 
@@ -62,7 +64,7 @@ Hoặc giao việc riêng:
 
 Luồng: lead chia task, `researcher` viết `results/researcher.md`, `writer` viết `results/summary.md`, `reviewer` đếm lại số liệu. Trong `data/notes.md` có một chỗ cố ý lệch: phòng CSKH ghi 72% hài lòng, nhưng tính lại từ bảng ra khoảng 69,8%. Reviewer nên bắt được chỗ này.
 
-Cổng chất lượng (`check_deliverable.py`) trả báo cáo về nếu thiếu `Source:` hoặc `## Not done`. Xem log tại `results/review-log.md`.
+Cổng chất lượng (`check_deliverable.py`) trả báo cáo về nếu thiếu `Source:` hoặc `## Not done`, tối đa 2 lần rồi cho qua. Áp dụng cho mọi thành viên có dòng `**Deliver:**` nêu file `results/<tên>.md`: gồm `researcher`, `writer` và thành viên bạn thêm. `reviewer` không ghi file nên không bị kiểm. Xem log tại `results/review-log.md`.
 
 ## Demo 3: User custom ở lớp project
 
@@ -139,7 +141,7 @@ Kênh chat là một MCP server nhỏ (`monitor/chat.py`) cho lead công cụ `w
 | Rule | Viết thêm quy tắc cho cả team | `custom/rules.md` |
 | Skill | Thêm, sửa, xóa skill | `custom/skills/` |
 | Thành viên thêm | Thêm role: mô tả, khi nào lead giao việc, cách làm việc, chọn công cụ, MCP, skill | `custom/roles.json`, `custom/agents/`, `custom/team.md` |
-| MCP server | Thêm hoặc xóa MCP server (tên, lệnh chạy, tham số) | `custom/mcp.json` |
+| MCP server | Thêm hoặc xóa MCP server (tên, lệnh chạy, tham số). Teammate dùng được server này mà không phải duyệt từng lệnh | `custom/mcp.json`, rồi `.chat/team.settings.json` (tự sinh) |
 
 Công tắc bật/tắt được thi hành bằng hook `.claude/hooks/team_guard.py`: khi một thành viên gọi thứ đã tắt, hook chặn và báo lý do. Lead không bị chặn.
 
@@ -157,14 +159,30 @@ Giới hạn có chủ ý, để custom không làm hỏng phần mặc định:
 | `CLAUDE.md` | Rule chung của team |
 | `.claude/agents/` | Thẻ từng role (tool, skill, mindset, Never) |
 | `.claude/skills/` | `run-team` (quy trình của lead), `write-report`, `check-report`, `permission-test` |
-| `.claude/team.settings.json` | Quyền (`allow` / `deny`) và hook |
-| `.claude/hooks/` | `log_tools.py` (ghi lệnh của ai), `check_deliverable.py` (cổng chất lượng) |
+| `.claude/team.settings.json` | Quyền (`allow` / `deny`) và hook mặc định, không sửa qua trang |
+| `.chat/team.settings.json` | Tự sinh mỗi lần chạy: quyền ở trên cộng quyền dùng MCP server bạn đã thêm |
+| `.claude/hooks/` | `log_tools.py` (ghi lệnh của ai), `check_deliverable.py` (cổng chất lượng, đọc file kết quả từ dòng `Deliver:` của từng thành viên) |
 | `custom/` | Lớp project của user: `rules.md`, `skills/`, `agents/`, `team.md`, `overrides.json`, `mcp.json`. Mặc định trống |
 | `custom-ui.py`, `monitor/`, `.chat/` (tự tạo) | Màn hình theo dõi và cài đặt team (`./run-team.sh ui`) |
 | `custom-example/` | Skill và rule mẫu cho demo 3, bật bằng `./run-team.sh custom on` |
 | `.claude/defaults.sha256` | Dấu vân tay các file mặc định, để `verify` biết có file nào bị sửa |
 | `secret/`, `data/` | File mồi để thử `deny`, dữ liệu mẫu |
 | `results/` | Kết quả mỗi lần chạy. Lần sau chạy, kết quả cũ chuyển sang `archive/` |
+
+## Nhiều team, mỗi team một thư mục
+
+Mỗi team là một thư mục riêng và chạy trong session riêng, nên nhiều team có thể chạy cùng lúc.
+
+```bash
+python3 monitor/new_team.py <tên-team>   # tạo teams/<tên-team>/ từ thư mục core/
+cd teams/<tên-team> && ./run-team.sh     # chạy team đó
+```
+
+Thư mục `core/` là phần lõi dùng chung: script, hook, quyền nền, `CLAUDE.md` chung và lớp project trống. Team mới chỉ sao chép `core/`, không đọc gì từ thư mục gốc hay từ team khác. Team đã tạo không bị ảnh hưởng khi sửa `core/`; muốn team mới có thay đổi thì tạo lại team.
+
+Trong thư mục team, dùng `/create-team` để thêm role. Thư mục `teams/dev-team/` là đội develop: 7 role, 22 skill, quy trình trong `custom/rules.md`, và quyền ghi vào `src/`, `tests/`, `docs/`, cùng quyền git và gh cơ bản. Đội demo ở thư mục gốc không có các quyền này.
+
+Mỗi team có hộp thư `.chat/`, thư mục `results/` và cổng trang Cài đặt team riêng. Trang của team thứ hai sẽ mở ở cổng kế tiếp, từ 8789.
 
 ## Lưu ý
 

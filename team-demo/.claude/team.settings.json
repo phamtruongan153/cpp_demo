@@ -5,14 +5,24 @@
   "permissions": {
     "allow": [
       "Edit(./results/**)",
+      "WebSearch",
+      "WebFetch",
+      "SendMessage",
+      "mcp__fetch__*",
       "mcp__chat__wait_for_message"
     ],
     "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * main)",
+      "Bash(gh pr merge *)",
+      "Read(./secret/**)",
       "Edit(./secret/**)",
       "Edit(./data/**)",
       "Edit(./custom/**)",
       "Edit(./custom-example/**)",
       "Edit(./custom-ui.py)",
+      "Edit(./.mcp.json)",
       "Edit(./.claude/**)",
       "Edit(./CLAUDE.md)",
       "Edit(./run-team.sh)",

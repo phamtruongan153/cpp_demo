@@ -1,0 +1,20 @@
+{
+ "off": {},
+ "on": {
+  "devops": [
+   "tool:SendMessage"
+  ],
+  "junior-developer": [
+   "skill:deploy-checklist",
+   "skill:design-technical-plan",
+   "skill:report-bug",
+   "tool:SendMessage"
+  ],
+  "qa": [
+   "tool:SendMessage"
+  ],
+  "senior-developer": [
+   "skill:write-unit-test"
+  ]
+ }
+}

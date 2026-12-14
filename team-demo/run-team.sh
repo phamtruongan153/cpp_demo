@@ -1,6 +1,7 @@
 #!/bin/bash
 # ./run-team.sh                 open the screen (watch + chat + settings) and the lead; give orders by typing on the screen
 # ./run-team.sh "your order"    same, but start on this order right away
+# Language of the team, on any line above: --vi (default), --ja or --en. Example: ./run-team.sh --ja "your order"
 # ./run-team.sh test            permission test: do teammates inherit the lead's rules, permissions and hooks?
 # ./run-team.sh ui              open the monitor (watch teammates work) and the team settings page
 # ./run-team.sh custom on|off|status   switch the example project layer (custom/) on or off
@@ -50,6 +51,7 @@ sync_custom() {
     cp "$f" ".claude/agents/$name.md" && echo "$name" >> .claude/.custom-agents && echo "  Lớp project: đã nạp role '$name'"
   done
   python3 monitor/grants.py apply
+  python3 monitor/grants.py settings
   if [[ -s custom/rules.md ]] && ! grep -q "Chưa có rule nào" custom/rules.md; then echo "  Lớp project: có rule trong custom/rules.md"; fi
 }
 
@@ -105,6 +107,17 @@ verify() {
   grep -E 'who=writer .*exec-summary' results/hook-log.txt >/dev/null 2>&1 && ok "hook-log: writer đã gọi hoặc đọc exec-summary" || no "hook-log: writer chưa gọi exec-summary"
 }
 
+# Team language: the flag is removed from the arguments; the default is Vietnamese
+LANG_CODE=vi
+rest=()
+for a in "$@"; do
+  case "$a" in
+    --vi|--ja|--en) LANG_CODE="${a#--}" ;;
+    *) rest+=("$a") ;;
+  esac
+done
+set -- "${rest[@]}"
+
 case "$1" in
   check) check; exit 0 ;;
   custom) custom "$2"; exit 0 ;;
@@ -142,14 +155,16 @@ fi
 
 # Chat channel: the lead hears what you type on the screen through the "chat" MCP server
 mkdir -p .chat
+# CLAUDE.md imports .chat/language.md, so the team speaks the language chosen for this run
+cp ".claude/languages/$LANG_CODE.md" .chat/language.md && echo "  Ngôn ngữ team: $LANG_CODE"
 python3 monitor/chat.py reset
 cat > .chat/mcp.json <<'JSON'
 {"mcpServers": {"chat": {"command": "python3", "args": ["monitor/chat.py", "mcp"]}}}
 JSON
 mcp=(--mcp-config .chat/mcp.json "${mcp[@]}")
 
-chat_rule="You are the lead of the demo team described in CLAUDE.md. Always speak Vietnamese. \
-CHAT: the user types orders on a web screen, not in this terminal. If the order starts with '(chế độ chat', do not start the team yet: call the tool wait_for_message with message 'Xin chào, tôi là lead. Anh/Chị muốn team làm gì?'. \
+chat_rule="You are the lead of the demo team described in CLAUDE.md. Speak the team language from .chat/language.md. \
+CHAT: the user types orders on a web screen, not in this terminal. If the order starts with '(chế độ chat', do not start the team yet: call the tool wait_for_message with the ready line given in .chat/language.md. \
 When wait_for_message returns an order, run the steps of the run-team skill on that order (confirm, build the team, coordinate, conclude). \
 When you have concluded, or when the order is only a question, answer in one or two sentences and call wait_for_message again with message set to that answer. \
 Never call wait_for_message while a teammate is still working. New text from the chat that arrives while you work is a new order or a correction: follow it."
@@ -161,5 +176,6 @@ if [[ "$1" != "test" ]]; then
   trap 'kill $ui 2>/dev/null' EXIT
   sleep 1; grep -m1 'http://' .chat/ui.log
 fi
-claude --model sonnet --permission-mode default --settings .claude/team.settings.json "${mcp[@]}" \
+# Settings of this run: the protected team settings plus allow rules for the MCP servers the user added (see monitor/grants.py)
+claude --model sonnet --permission-mode default --settings .chat/team.settings.json "${mcp[@]}" \
   --append-system-prompt "$chat_rule" "$prompt"

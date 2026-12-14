@@ -1,0 +1,22 @@
+[
+ {
+  "name": "test",
+  "description": "abc",
+  "when": "aaaa",
+  "mindset": "gsfhth",
+  "teamwork": "ẻgtserg",
+  "never": "sẻgsdfg",
+  "deliver": "",
+  "write": "",
+  "tools": [
+   "Write",
+   "Edit",
+   "Bash",
+   "SendMessage"
+  ],
+  "mcp": [
+   "fetch"
+  ],
+  "skills": []
+ }
+]

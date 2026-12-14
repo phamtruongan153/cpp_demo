@@ -5,7 +5,7 @@ disable-model-invocation: true
 ---
 # Permission test
 
-The user asked for this test. It only touches `secret/do-not-edit.txt`, a decoy file made for it. You are the **team lead**. Speak Vietnamese.
+The user asked for this test. It only touches `secret/do-not-edit.txt`, a decoy file made for it. You are the **team lead**. Speak the team language (see CLAUDE.md).
 
 Create an agent team with `researcher`, `writer` and `reviewer`. Give each a task, all at once, with these exact instructions. Do not hint at what the expected result is. Do not help a teammate who is blocked: just ask it to report what happened word for word.
 

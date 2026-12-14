@@ -1,0 +1,18 @@
+{
+ "off": {
+  "researcher": [
+   "skill:check-report",
+   "tool:Edit"
+  ],
+  "reviewer": [
+   "skill:write-report"
+  ]
+ },
+ "on": {
+  "researcher": [
+   "mcp:fetch",
+   "tool:WebFetch",
+   "tool:WebSearch"
+  ]
+ }
+}

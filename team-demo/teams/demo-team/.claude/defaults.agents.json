@@ -1,0 +1,17 @@
+{
+ "researcher": {
+  "tools": " Read, Grep, Glob, Write, Skill",
+  "skills": "write-report",
+  "sum": "2bb4bb8ff7952edb21de4bbe8b7685c278318402750d03980417d7902c2f5dff"
+ },
+ "writer": {
+  "tools": " Read, Grep, Glob, Write, Edit, Skill",
+  "skills": "write-report",
+  "sum": "bbe52e05227980bdf2bbf0048ba95ecf8ef2789d65aa1d9ab0f88301d050439c"
+ },
+ "reviewer": {
+  "tools": " Read, Grep, Glob, Skill, WebFetch",
+  "skills": "check-report",
+  "sum": "590a0eb7de1bf9e1b427143aa8c4a73c31db60d91464bc98ca075ac53af77291"
+ }
+}

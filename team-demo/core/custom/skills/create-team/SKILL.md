@@ -15,14 +15,14 @@ Chỉ làm khi người dùng gõ `/create-team`. Team không cố định: lấ
 ## 2. Soạn danh sách role (JSON)
 Mỗi role là một object với các khóa:
 
-- `name`: chữ thường không dấu, số, gạch ngang, 2 đến 31 ký tự. Không trùng `researcher`, `writer`, `reviewer`.
+- `name`: chữ thường không dấu, số, gạch ngang, 2 đến 31 ký tự. Không trùng tên role mặc định của team (nếu có).
 - `description`: một câu về việc của role.
 - `when`: điều kiện lead giao việc cho role.
 - `mindset`: cách role nghĩ và làm việc.
 - `teamwork`: quy tắc báo cáo và phối hợp, mỗi dòng một ý.
 - `never`: việc role không được làm.
 - `deliver`: file kết quả, ví dụ `` `results/<name>.md` ``. Nếu có nhiều mục, mỗi mục là `### ...` kèm dòng `Source:`, và cuối file có `## Not done`. Cổng chất lượng kiểm tra đúng các quy tắc này.
-- `tools`: chỉ được chọn trong `Read`, `Grep`, `Glob`, `Write`, `Edit`, `WebSearch`, `WebFetch`.
+- `tools`: chỉ được chọn trong `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash`, `WebSearch`, `WebFetch`, `SendMessage`. Chỉ cấp `Bash` cho role cần chạy lệnh (ví dụ dev, devops, qa).
 - `mcp`: tên server trong `custom/mcp.json`. Để `[]` nếu không cần.
 - `skills`: tên skill có sẵn trong `custom/skills/` hoặc `.claude/skills/`. Để `[]` nếu không cần.
 

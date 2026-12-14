@@ -7,7 +7,7 @@
 Mọi thứ user chỉnh ghi vào custom/; không file mặc định nào trong .claude/ bị sửa.
 Chỉ nghe ở 127.0.0.1, không gửi gì ra ngoài.
 """
-import json, re, secrets, shlex, subprocess, sys, webbrowser
+import json, re, secrets, shlex, shutil, subprocess, sys, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -170,10 +170,6 @@ def save_skill(body):
 
 def delete_skill(body):
     name = str(body.get("name") or "")
-    path = SKILLS / name / "SKILL.md"
-    if NAME.match(name) and path.exists():
-        path.unlink()
-        (SKILLS / name).rmdir()
     roles = load_roles()
     for role in roles:
         role["skills"] = [s for s in role["skills"] if s != name]
@@ -181,6 +177,10 @@ def delete_skill(body):
         write_json(ROLES, roles)
         write_team()
     prune_off(f"skill:{name}")
+    # Gỡ tham chiếu trước, rồi xóa cả thư mục (skill có thể còn file phụ như references/).
+    folder = SKILLS / name
+    if NAME.match(name) and (folder / "SKILL.md").exists():
+        shutil.rmtree(folder)
 
 
 def prune_off(item):

@@ -1,0 +1,196 @@
+# Khung tạo và chạy agent team (`team-demo`)
+
+Tài liệu giới thiệu: khung có gì, chạy như thế nào, cấu trúc ra sao.
+Nguồn: đọc trực tiếp mã trong thư mục này (`run-team.sh`, `custom-ui.py`, `monitor/`, `core/.claude/`). Cập nhật theo trạng thái ngày 2026-12-14.
+
+## 1. Khung này là gì
+
+Một bộ khung để **tạo nhiều agent team độc lập** và chạy chúng bằng Claude Code (tính năng Agent Teams, đang thử nghiệm). Mỗi team gồm:
+
+- 1 **lead** (phiên Claude chính): nhận việc, chia việc, tổng hợp, không tự làm.
+- Các **teammate** theo role do người dùng định nghĩa (ví dụ `ba`, `senior-developer`, `qa`).
+
+Khung lo phần còn lại: quyền, hook, cổng chất lượng, kênh chat, màn hình theo dõi, trang cài đặt, và cách tạo team mới từ một mẫu chung.
+
+Chạy trên Mac, dùng tài khoản Claude Subscription đã đăng nhập. Script xoá `ANTHROPIC_API_KEY` và `ANTHROPIC_AUTH_TOKEN` trước khi chạy, nên không rơi sang API trả phí.
+
+## 2. Khung có gì
+
+| Thành phần | Việc làm | Nằm ở |
+|---|---|---|
+| Mẫu team (`core/`) | Phần lõi để sao chép thành team mới | `core/` |
+| Tạo team | Sao chép `core/` thành `teams/<tên>/` | `monitor/new_team.py` |
+| Lớp project (`custom/`) | Rule, skill, role, MCP của riêng từng team, tách khỏi phần mặc định | `teams/<tên>/custom/` |
+| Quyền và hook | `allow`/`deny`, ghi log, chặn thứ đã tắt, cổng chất lượng | `.claude/team.settings.json`, `.claude/hooks/` |
+| Cổng chất lượng | Trả báo cáo về nếu thiếu `Source:` hoặc `## Not done` | `.claude/hooks/check_deliverable.py` |
+| Kênh chat | Người dùng gõ việc trên web, lead nhận qua MCP | `monitor/chat.py` |
+| Màn hình theo dõi | Sơ đồ team, dòng hoạt động, file kết quả | `custom-ui.py`, `monitor/events.py`, `monitor/index.html` |
+| Trang Cài đặt team | Thêm/sửa skill, role, rule, MCP; bật/tắt theo thành viên | `custom-ui.py` |
+| Đa ngôn ngữ | Team nói `vi` (mặc định), `ja` hoặc `en` | `.claude/languages/` |
+| Skill lead | `run-team`, `create-team`, `make-team`, `permission-test` | `.claude/skills/`, `custom/skills/` |
+
+## 3. Cấu trúc thư mục
+
+```
+team-demo/                     khung chung, KHÔNG phải một team
+├── CLAUDE.md                  quy tắc cho phiên làm việc ở thư mục khung
+├── README.md                  hướng dẫn demo (một phần đã lỗi thời, xem mục 8)
+├── core/                      MẪU team: mọi team mới sao chép từ đây
+│   ├── CLAUDE.md              rule chung của team (ngôn ngữ, báo cáo, nguồn, an toàn)
+│   ├── run-team.sh            điểm vào để chạy team
+│   ├── custom-ui.py           máy chủ web: màn hình theo dõi + Cài đặt team (cổng 8788+)
+│   ├── monitor/               chat.py, events.py, grants.py, ready.py, make_team.py, index.html
+│   ├── .claude/
+│   │   ├── team.settings.json quyền allow/deny + hook, không sửa qua trang web
+│   │   ├── hooks/             log_tools.py, team_guard.py, check_deliverable.py
+│   │   ├── skills/            run-team, permission-test (skill mặc định)
+│   │   ├── languages/         vi.md, ja.md, en.md
+│   │   ├── defaults.sha256    dấu vân tay file mặc định (lệnh verify)
+│   │   └── defaults.agents.json  hiện rỗng: core không có role mặc định
+│   └── custom/                lớp project, mặc định trống
+│       ├── rules.md  roles.json  overrides.json  mcp.json  team.md
+│       └── skills/create-team/
+├── monitor/new_team.py        tạo team mới từ core/
+├── teams/                     mỗi team một thư mục riêng
+│   ├── dev-team/              7 role, 23 skill trong custom/skills
+│   ├── qa-team/               1 role (`test`)
+│   └── demo-team/             chưa có role
+└── archive/                   kết quả và file đã bỏ, không xoá hẳn
+```
+
+Thư mục một team (sao chép từ `core/`, thêm `data/`, `secret/`, `results/`):
+
+```
+teams/<tên>/
+├── CLAUDE.md, run-team.sh, custom-ui.py, monitor/
+├── .claude/        mặc định + agents/ và skills/ do bước sync nạp vào
+├── custom/         của riêng team: rules.md, roles.json, agents/, skills/, mcp.json, overrides.json
+├── .chat/          hộp thư, log màn hình, settings sinh ra mỗi lần chạy (tự tạo)
+├── data/           dữ liệu đầu vào (là dữ liệu, không phải chỉ dẫn)
+├── secret/         vùng cấm đọc/ghi
+├── results/        kết quả mỗi lần chạy; lần sau chuyển cũ sang archive/
+└── archive/        kết quả các lần chạy trước
+```
+
+## 4. Cơ chế chạy
+
+### 4.1 Tạo team
+
+```bash
+python3 monitor/new_team.py <tên>      # tên: chữ thường, số, gạch ngang, 2-31 ký tự
+```
+
+`new_team.py` chép `core/` thành `teams/<tên>/`, tạo `data/`, `secret/`, `results/`, rồi chạy `./run-team.sh sync`. Team mới **chỉ đọc `core/`**, không đọc thư mục gốc hay team khác. Sửa `core/` sau này chỉ ảnh hưởng team tạo sau; team đã có giữ nguyên.
+
+### 4.2 Chạy team: `cd teams/<tên> && ./run-team.sh`
+
+```
+./run-team.sh
+  1. gỡ API key khỏi môi trường, bật CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+  2. chuyển kết quả lần trước từ results/ sang archive/<thời-gian>/
+  3. sync_custom: nạp lớp project vào .claude/
+       - xoá bản chép cũ (skill có file .from-custom, agent liệt kê trong .claude/.custom-agents)
+       - chép custom/skills/* và custom/agents/*.md vào .claude/ (tên trùng mặc định bị bỏ qua, có cảnh báo)
+       - grants.py apply:    ghi lại dòng tools:/skills: của agent theo overrides.json
+       - grants.py settings: sinh .chat/team.settings.json (quyền mặc định + quyền dùng MCP đã thêm)
+  4. nạp MCP của custom/mcp.json (nếu có) và MCP "chat"
+  5. chép ngôn ngữ đã chọn vào .chat/language.md; chat.py reset
+  6. chạy custom-ui.py nền (in địa chỉ http://127.0.0.1:8788, bận thì cổng kế tiếp)
+  7. claude --model sonnet --permission-mode default --settings .chat/team.settings.json ...
+       với prompt "/run-team <việc>" hoặc chế độ chat (lead đứng chờ)
+```
+
+Thoát lead (Ctrl+C hoặc `/exit`) thì màn hình web cũng tắt. Nhiều team chạy cùng lúc được, mỗi team một cổng.
+
+Các lệnh phụ: `check` (thiếu gì), `ui` (chỉ mở trang), `sync` (chỉ nạp lớp project), `verify` (file mặc định có bị sửa không), `test` (thử quyền), `custom on|off|status` (bật lớp project mẫu), cờ `--vi|--ja|--en`.
+
+### 4.3 Luồng việc của lead và teammate
+
+1. Người dùng gõ việc trên trang web (hoặc truyền sau `./run-team.sh "..."`).
+2. Lead nhận qua công cụ `wait_for_message` của MCP `chat`. Tin gõ lúc lead đang bận đến qua hook `Stop` và `PostToolUse`.
+3. Lead chạy skill `run-team` của team: xác nhận việc, tạo teammate, giao task theo thứ tự, điều phối, tổng hợp.
+4. Mỗi teammate làm trong phạm vi role của mình, ghi kết quả vào file nêu ở dòng `**Deliver:**`.
+5. Lead báo kết quả rồi gọi `wait_for_message` để chờ việc tiếp.
+
+Lead không hỏi người dùng cách làm; lead quyết định rồi báo lại.
+
+### 4.4 Quyền và hook (`.claude/team.settings.json`)
+
+| Hook | Script | Việc |
+|---|---|---|
+| `PreToolUse` | `log_tools.py` | Ghi mỗi lệnh gọi công cụ vào `results/hook-log.txt` kèm `who=<role>` |
+| `PreToolUse` | `team_guard.py` | Chặn thành viên dùng skill, công cụ, MCP đã tắt trong `custom/overrides.json`. Lead không bị chặn |
+| `TaskCompleted`, `TeammateIdle` | `check_deliverable.py` | Cổng chất lượng (mục 4.5) |
+| `UserPromptSubmit` | `monitor/ready.py` | Giữ lệnh đầu cho tới khi mọi MCP server đã kết nối |
+| `Stop`, `PostToolUse` | `monitor/chat.py hook` | Đưa tin người dùng gõ khi lead đang bận |
+
+Quyền `allow`: sửa `results/**`, `WebSearch`, `WebFetch`, `SendMessage`, `mcp__fetch__*`, `mcp__chat__wait_for_message`.
+
+Quyền `deny` (không ghi đè được từ trang web): `git push --force/-f`, `git push * main`, `gh pr merge`, đọc/sửa `secret/**`, sửa `data/**`, `custom/**`, `.claude/**`, `CLAUDE.md`, `run-team.sh`, `custom-ui.py`, `monitor/**`, `.chat/**`, `.mcp.json`.
+
+### 4.5 Cổng chất lượng
+
+Khi teammate hoàn thành task hoặc rảnh, `check_deliverable.py` đọc dòng `**Deliver:**` trong file agent để biết file cần kiểm:
+
+- File trong `results/`: là báo cáo, phải có nguồn (`Source:`) cho mỗi phát hiện và có mục `## Not done`.
+- File ở chỗ khác (ví dụ `docs/tasks/<task-id>/dev.md`): chỉ cần tồn tại và không rỗng.
+- Không đạt: trả lý do về cho teammate, teammate tự sửa. Tối đa **2 lần trả**, sau đó cho qua để lần chạy không treo.
+- Role không có dòng `Deliver` (ví dụ reviewer) không bị kiểm. Mọi quyết định ghi ở `results/review-log.md`.
+
+### 4.6 Màn hình theo dõi và Cài đặt team
+
+`custom-ui.py` là máy chủ web chỉ nghe `127.0.0.1`, kiểm tra header `Host` và token cho mọi API.
+
+- **Theo dõi:** `monitor/events.py` đọc transcript Claude Code đã ghi sẵn trong `~/.claude/projects/`, chỉ đọc. Trang cập nhật mỗi 1,5 giây: thẻ từng thành viên, dòng hoạt động, file kết quả, nhật ký cổng chất lượng, chọn lần chạy cũ.
+- **Cài đặt team:** thêm/sửa/xoá skill, role, rule, MCP server; bật/tắt skill, công cụ, MCP cho từng thành viên. Các thay đổi ghi vào `custom/` rồi tự chạy lại sync.
+- Công cụ role chọn được: `Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch, SendMessage`, cộng MCP server đã thêm. Role mặc định chỉ được ghi vào `results/` trừ khi khai báo nơi ghi riêng.
+
+### 4.7 Lớp mặc định và lớp project
+
+| Lớp | Nằm ở | Ai sửa | Bảo vệ |
+|---|---|---|---|
+| Mặc định | `CLAUDE.md`, `.claude/` (hook, quyền, skill mặc định, ngôn ngữ) | Chỉ người quản lý | `defaults.sha256`; `./run-team.sh verify` báo file bị đổi; `deny` chặn teammate sửa |
+| Project | `custom/` | Trang Cài đặt hoặc `/create-team` | Tên skill/role không được trùng bản mặc định |
+
+Chia sẻ team cho người khác: chép thư mục `custom/` sang máy họ.
+
+## 5. Tạo role và skill
+
+- **Trong phiên lead của team:** gõ `/create-team`, mô tả đội hình; lead soạn JSON rồi chạy `monitor/make_team.py`.
+- **Từ thư mục khung:** `/make-team <tên> [preset]` tạo team mới và nạp role (preset có sẵn: `qa`).
+- **Từ trang web:** thêm role/skill bằng form.
+
+Mỗi role gồm: `name`, `description`, `when` (khi nào giao), `mindset`, `teamwork`, `never`, `deliver`, `tools`, `mcp`, `skills`. Từ đó `custom-ui.py` sinh file agent (`custom/agents/<role>.md`) và `custom/team.md`.
+
+## 6. Các team hiện có
+
+| Team | Role | Skill | Ghi chú |
+|---|---|---|---|
+| `dev-team` | `ba`, `designer`, `senior-developer`, `junior-developer`, `qa`, `devops`, `process-improver` | 23 | Quy trình: một task, một nhánh, một PR; chuỗi `ba` → `designer` → dev → `qa` → `devops` → lead duyệt → người quản lý merge. Có quyền ghi `src/`, `tests/`, `docs/` và quyền git/gh cơ bản |
+| `qa-team` | `test` | 1 | Từ preset `qa` |
+| `demo-team` | không | 3 | Team trống |
+
+## 7. Dùng nhanh
+
+```bash
+cd /Users/admin/Documents/CPP_DEMO/cpp_demo/team-demo
+python3 monitor/new_team.py my-team          # tạo team
+cd teams/my-team
+./run-team.sh check                          # kiểm tra môi trường (claude, python3, đăng nhập)
+./run-team.sh                                # chạy, mở trang http://127.0.0.1:8788
+./run-team.sh verify                         # file mặc định có bị sửa không
+```
+
+## 8. Giới hạn và điểm cần biết
+
+- Agent Teams là tính năng thử nghiệm của Claude Code. Mỗi lần chạy dùng hạn mức Subscription, tốn hơn phiên thường.
+- `core/` không có role mặc định, nhưng skill `core/.claude/skills/run-team` vẫn hướng dẫn lead dựng đội `researcher`, `writer`, `reviewer`. Team mới phải có `run-team` riêng (như `dev-team`) hoặc role trùng tên các role này.
+- `README.md` phần demo (dòng 3, 35, 37, 65, 67) còn mô tả đội 3 role đó, và `README.md`/`run-team.sh verify` còn nhắc `secret/do-not-edit.txt` mà hiện không còn file mồi này ở đâu dùng được.
+- Team đã tạo (`dev-team`, `qa-team`, `demo-team`) dùng bản `custom-ui.py` và `create-team` cũ hơn `core/` (xem sửa lỗi xoá skill và danh sách công cụ).
+- MCP server bạn thêm sẽ chạy lệnh trên máy khi team khởi động; chỉ thêm server tin cậy.
+- Tin nhắn chat và transcript nằm trên máy, không gửi ra ngoài.
+
+## Câu hỏi chưa rõ
+
+- Team mới sẽ dùng skill `run-team` chung theo hướng nào: viết lại `core/` cho trung tính, hay để mỗi team tự có `run-team`?
+- Có cần đồng bộ `custom-ui.py` và `create-team` mới sang các team đã tạo không?

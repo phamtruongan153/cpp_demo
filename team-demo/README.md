@@ -148,7 +148,7 @@ Công tắc bật/tắt được thi hành bằng hook `.claude/hooks/team_guard
 Giới hạn có chủ ý, để custom không làm hỏng phần mặc định:
 - Không sửa được agent, hook, quyền `deny` mặc định. Tên skill/role không được trùng bản mặc định.
 - Dấu “–” trong bảng nghĩa là thành viên đó vốn không có thứ đó (ví dụ reviewer không có Write). Muốn thêm công cụ cho thành viên mặc định thì tạo thành viên thêm.
-- Role thêm chỉ chọn trong 7 công cụ (Read, Grep, Glob, Write, Edit, WebSearch, WebFetch) cộng MCP server bạn đã thêm, không có Bash, và luôn bị cấm ghi ngoài `results/`.
+- Role thêm chọn trong 9 công cụ (Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch, SendMessage) cộng MCP server bạn đã thêm, và mặc định chỉ được ghi vào `results/`.
 - MCP server bạn thêm sẽ chạy lệnh trên máy này khi team khởi động, nên chỉ thêm server bạn tin.
 - Chia sẻ cho người khác: copy thư mục `custom/` sang máy họ.
 
@@ -158,7 +158,7 @@ Giới hạn có chủ ý, để custom không làm hỏng phần mặc định:
 |---|---|
 | `CLAUDE.md` | Rule chung của team |
 | `.claude/agents/` | Thẻ từng role (tool, skill, mindset, Never) |
-| `.claude/skills/` | `run-team` (quy trình của lead), `write-report`, `check-report`, `permission-test` |
+| `.claude/skills/` | `run-team` (quy trình của lead), `permission-test` |
 | `.claude/team.settings.json` | Quyền (`allow` / `deny`) và hook mặc định, không sửa qua trang |
 | `.chat/team.settings.json` | Tự sinh mỗi lần chạy: quyền ở trên cộng quyền dùng MCP server bạn đã thêm |
 | `.claude/hooks/` | `log_tools.py` (ghi lệnh của ai), `check_deliverable.py` (cổng chất lượng, đọc file kết quả từ dòng `Deliver:` của từng thành viên) |

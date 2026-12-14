@@ -169,6 +169,57 @@ Giới hạn có chủ ý, để custom không làm hỏng phần mặc định:
 | `secret/`, `data/` | File mồi để thử `deny`, dữ liệu mẫu |
 | `results/` | Kết quả mỗi lần chạy. Lần sau chạy, kết quả cũ chuyển sang `archive/` |
 
+## Cấu trúc source
+
+Toàn bộ source của khung nằm trong `team-demo/`. Thư mục gốc vừa là khung tạo team, vừa chứa bản demo ba role ở các mục trên.
+
+```text
+team-demo/
+├── CLAUDE.md                  Rule của khung (thư mục này không phải một team)
+├── README.md                  Tài liệu này
+├── run-team.sh                Chạy demo gốc: check, test, verify, custom on/off, ui
+├── custom-ui.py               Máy chủ web: màn hình theo dõi và hộp Cài đặt team
+├── .claude/                   Cấu hình của demo gốc
+│   ├── team.settings.json     Quyền allow/deny và hook mặc định
+│   ├── agents/                Thẻ từng role
+│   ├── skills/                run-team (quy trình của lead), permission-test
+│   ├── hooks/                 log_tools.py, check_deliverable.py, team_guard.py
+│   └── languages/             vi.md, ja.md, en.md
+├── monitor/                   Công cụ dùng chung
+│   ├── new_team.py            Tạo teams/<tên>/ từ core/
+│   ├── make_team.py           Nạp role từ JSON vào team
+│   ├── grants.py              Áp dụng overrides, sinh .chat/team.settings.json
+│   ├── chat.py                MCP chat: wait_for_message và hook nhận tin
+│   ├── events.py              Đọc transcript để dựng màn hình theo dõi
+│   ├── ready.py               Hook giữ lệnh đầu cho tới khi MCP server kết nối xong
+│   └── index.html             Giao diện web
+├── core/                      Mẫu để sao chép khi tạo team mới
+│   ├── run-team.sh, custom-ui.py, monitor/, CLAUDE.md
+│   ├── .claude/               Quyền nền, hook, skill run-team, languages, defaults.sha256
+│   └── custom/                Lớp project trống: rules.md, roles.json, overrides.json,
+│                              mcp.json, team.md, skills/create-team
+├── teams/                     Mỗi team một thư mục riêng, chạy độc lập
+│   ├── dev-team/              Đội develop: 7 role, 23 skill, có src/ và tests/
+│   ├── qa-team/
+│   └── demo-team/
+├── docs/                      framework-overview.md (giới thiệu khung)
+├── archive/                   Kết quả cũ và file đã bỏ, không xóa hẳn
+├── results/                   Kết quả của lần chạy hiện tại (không đưa vào git)
+└── .chat/                     Hộp thư, tự tạo khi chạy (không đưa vào git)
+```
+
+Một thư mục team (ví dụ `teams/dev-team/`) có cùng khung với `core/`, cộng phần của riêng team:
+
+| Đường dẫn | Vai trò |
+|---|---|
+| `custom/` | Lớp project của team: `rules.md`, `roles.json`, `agents/`, `skills/`, `mcp.json`, `overrides.json`, `team.md`. Đây là phần sửa được |
+| `.claude/` | Phần mặc định, sinh từ `core/` và `custom/`. Không sửa tay; `defaults.sha256` để phát hiện file bị sửa |
+| `src/`, `tests/`, `docs/` | Code và tài liệu mà team làm ra (chỉ team có quyền ghi) |
+| `results/`, `archive/` | Kết quả lần chạy này và các lần trước |
+| `data/`, `secret/` | Dữ liệu mẫu và file mồi để thử `deny` |
+
+Luồng sinh file: `core/` → `new_team.py` → `teams/<tên>/` → `run-team.sh` gộp `custom/` vào `.claude/` → khởi động lead cùng trang web. Chi tiết xem `docs/framework-overview.md`.
+
 ## Nhiều team, mỗi team một thư mục
 
 Mỗi team là một thư mục riêng và chạy trong session riêng, nên nhiều team có thể chạy cùng lúc.
@@ -180,7 +231,7 @@ cd teams/<tên-team> && ./run-team.sh     # chạy team đó
 
 Thư mục `core/` là phần lõi dùng chung: script, hook, quyền nền, `CLAUDE.md` chung và lớp project trống. Team mới chỉ sao chép `core/`, không đọc gì từ thư mục gốc hay từ team khác. Team đã tạo không bị ảnh hưởng khi sửa `core/`; muốn team mới có thay đổi thì tạo lại team.
 
-Trong thư mục team, dùng `/create-team` để thêm role. Thư mục `teams/dev-team/` là đội develop: 7 role, 22 skill, quy trình trong `custom/rules.md`, và quyền ghi vào `src/`, `tests/`, `docs/`, cùng quyền git và gh cơ bản. Đội demo ở thư mục gốc không có các quyền này.
+Trong thư mục team, dùng `/create-team` để thêm role. Thư mục `teams/dev-team/` là đội develop: 7 role, 23 skill, quy trình trong `custom/rules.md`, và quyền ghi vào `src/`, `tests/`, `docs/`, cùng quyền git và gh cơ bản. Đội demo ở thư mục gốc không có các quyền này.
 
 Mỗi team có hộp thư `.chat/`, thư mục `results/` và cổng trang Cài đặt team riêng. Trang của team thứ hai sẽ mở ở cổng kế tiếp, từ 8789.
 

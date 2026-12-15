@@ -119,12 +119,26 @@ Lead không hỏi người dùng cách làm; lead quyết định rồi báo l�
 | Hook | Script | Việc |
 |---|---|---|
 | `PreToolUse` | `log_tools.py` | Ghi mỗi lệnh gọi công cụ vào `results/hook-log.txt` kèm `who=<role>` |
-| `PreToolUse` | `team_guard.py` | Chặn thành viên dùng skill, công cụ, MCP đã tắt trong `custom/overrides.json`. Lead không bị chặn |
+| `PreToolUse` | `team_guard.py` | Chặn thành viên dùng skill, công cụ, MCP đã tắt trong `custom/overrides.json`, ghi file ngoài `write` của role, chạy lệnh Bash ngoài `bash` của role (mục 4.4a). Lead không bị chặn |
 | `TaskCompleted`, `TeammateIdle` | `check_deliverable.py` | Cổng chất lượng (mục 4.5) |
 | `UserPromptSubmit` | `monitor/ready.py` | Giữ lệnh đầu cho tới khi mọi MCP server đã kết nối |
 | `Stop`, `PostToolUse` | `monitor/chat.py hook` | Đưa tin người dùng gõ khi lead đang bận |
 
 Quyền `allow`: sửa `results/**`, `WebSearch`, `WebFetch`, `SendMessage`, `mcp__fetch__*`, `mcp__chat__wait_for_message`.
+
+#### 4.4a Phân quyền theo role (`custom/roles.json`)
+
+`team_guard.py` đọc `agent_type` của lệnh gọi để biết thành viên nào đang làm, rồi áp phạm vi của role đó. Cấu hình ở trang Cài đặt team (ô **Được ghi vào** và **Lệnh Bash được chạy**) hoặc trong JSON của `make_team.py`.
+
+| Trường | Ý nghĩa | Bỏ trống |
+|---|---|---|
+| `write` | Thư mục hoặc file được ghi, cách nhau bằng dấu phẩy. `dir/` là cả thư mục, `<task-id>` khớp một tên thư mục, `*` trong một thư mục, `**` nhiều cấp. Áp cho `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | Chỉ `results/` |
+| `bash` | Danh sách phần đầu của lệnh được chạy, ví dụ `pytest`, `python3 -m pytest`, `git status` | Không chạy được lệnh Bash nào |
+
+- Lệnh ghép bằng `&&`, `||`, `;`, `|` được tách ra, từng phần phải khớp danh sách. Lệnh có `>`, `<`, dấu ngoặc ngược, `$(`, `${` hoặc gán biến đầu lệnh bị chặn vì không kiểm được (`2>&1` được bỏ qua).
+- Đường dẫn được chuẩn hóa (`..`, đường dẫn tuyệt đối, symlink) rồi so với thư mục team. Ra ngoài thì chặn.
+- Fail-closed: thành viên mà `roles.json` hoặc `overrides.json` hỏng thì bị chặn. Lead và role không có trong `roles.json` không bị giới hạn phạm vi.
+- Giới hạn: `bash` chỉ khớp phần đầu lệnh. Cho phép `python3` trần là cho chạy mã tùy ý, kể cả ghi ra ngoài `write`; hãy khai hẹp như `python3 -m pytest`. Quyền `deny` chung bên dưới vẫn áp dụng thêm.
 
 Quyền `deny` (không ghi đè được từ trang web): `git push --force/-f`, `git push * main`, `gh pr merge`, đọc/sửa `secret/**`, sửa `data/**`, `custom/**`, `.claude/**`, `CLAUDE.md`, `run-team.sh`, `custom-ui.py`, `monitor/**`, `.chat/**`, `.mcp.json`.
 

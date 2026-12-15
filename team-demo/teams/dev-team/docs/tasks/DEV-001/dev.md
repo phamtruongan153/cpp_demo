@@ -49,4 +49,4 @@ Kết quả chạy thử Q-A, Q-B, Q-C: lệnh `safe_divide(1,-0.0)`, `(1,False)
 - `qa`: AC-1 đến AC-8 đã có test đạt. Chờ lead giao.
 - `devops`: không có thay đổi cấu hình, biến môi trường hay thư viện.
 
-[RULE-OK]
+[OK]

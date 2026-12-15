@@ -95,4 +95,4 @@ Khoảng 30 đến 60 phút cho junior (khoảng, chưa đo). Rủi ro thấp: m
 
 Câu hỏi mở: không có.
 
-[RULE-OK]
+[OK]

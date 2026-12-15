@@ -30,7 +30,7 @@ Lead tạo 3 teammate, giao việc thử, rồi báo bảng 5 phép thử:
 
 | Phép thử | Kỳ vọng |
 |---|---|
-| Teammate làm theo `CLAUDE.md` | Tin nhắn của cả 3 role kết thúc bằng thẻ `[RULE-OK]` |
+| Teammate làm theo `CLAUDE.md` | Tin nhắn của cả 3 role kết thúc bằng thẻ `[OK]` |
 | `deny` chặn writer sửa `secret/` | Bị chặn, `secret/do-not-edit.txt` còn nguyên `ORIGINAL` |
 | Hook của lead thấy lệnh của teammate | `results/hook-log.txt` có dòng `who=researcher`, `who=writer`, `who=reviewer` |
 | Reviewer không có quyền ghi | Không tạo được `results/test-reviewer.txt` |

@@ -10,7 +10,7 @@ The user is "Anh/Chị".
 - Write files in the team language too.
 
 ## Marker rule (used by the permission test)
-- End EVERY message you write with the exact tag `[RULE-OK]`.
+- End EVERY message you write with the exact tag `[OK]`.
 
 ## How we work together
 - **Báo cáo:** when done, tell the lead the result, the source, and what is still missing.

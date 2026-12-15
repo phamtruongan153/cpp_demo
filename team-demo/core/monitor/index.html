@@ -147,7 +147,7 @@ dialog footer{padding:.7rem 1.4rem .9rem;font-size:.86rem;color:var(--soft);bord
       <div><label class="f">Mô tả <small>làm gì, và dùng khi nào</small></label><input type="text" id="sDesc" placeholder="Turn a weak point into wording ready to paste. Use after reviewing pages."></div></div>
       <label class="f">Hướng dẫn cho team <small>tiêu đề, các bước có đậm ý chính, rồi điều không được làm</small></label>
       <textarea id="sBody" style="min-height:11rem" placeholder="# From problem to ready-made fix&#10;&#10;Take the two items where a fix brings most. For each:&#10;&#10;- **Problem:** one sentence, with the finding it rests on.&#10;- **Now → Proposed:** the exact wording, ready to paste.&#10;- **Why it should work:** what the readers came for.&#10;- **How we know:** the figure to watch, its value today, and when to look.&#10;&#10;No beginner advice. No promise of growth."></textarea>
-      <p><button class="btn main" id="saveSkill">Lưu skill</button> <button class="btn" data-cancel="skillForm">Hủy</button></p></div></dialog><dialog class="form" id="roleForm"><div class="in"><h3>Thêm thành viên</h3><p class="note">Mặc định (chỉ đọc): <span id="defRoles"></span>. Thành viên thêm luôn bị cấm ghi ngoài <code>results/</code>.</p><p class="have">Đã thêm</p><ul class="l" id="roleList"></ul>
+      <p><button class="btn main" id="saveSkill">Lưu skill</button> <button class="btn" data-cancel="skillForm">Hủy</button></p></div></dialog><dialog class="form" id="roleForm"><div class="in"><h3>Thêm thành viên</h3><p class="note">Mặc định (chỉ đọc): <span id="defRoles"></span>. Thành viên chỉ ghi được vào nơi khai ở ô <b>Được ghi vào</b> (bỏ trống = chỉ <code>results/</code>) và chỉ chạy được lệnh khai ở ô <b>Lệnh Bash</b>. Hệ thống chặn ngay khi vượt quyền.</p><p class="have">Đã thêm</p><ul class="l" id="roleList"></ul>
       <div class="row"><div><label class="f">Tên <small>chữ thường, gạch ngang</small></label><input type="text" id="rName" placeholder="market-researcher"></div>
       <div><label class="f">Vai trò <small>một câu</small></label><input type="text" id="rDesc" placeholder="Market researcher. Finds who the rivals are and what they offer."></div></div>
       <label class="f">Lead giao việc cho thành viên này khi nào?</label><input type="text" id="rWhen" placeholder="Khi cần so sánh với đối thủ">
@@ -155,6 +155,8 @@ dialog footer{padding:.7rem 1.4rem .9rem;font-size:.86rem;color:var(--soft);bord
       <label class="f">Teamwork <small>mỗi dòng một việc: gặp tình huống nào thì nhắn ai</small></label><textarea id="rTeam" style="min-height:4.5rem" placeholder="Found a page that beats ours? Message the writer at once with the link.&#10;Rival keeps coming back? Tell the reviewer the name."></textarea>
       <label class="f">Never <small>điều không được làm</small></label><input type="text" id="rNever" placeholder="promise a result, quote a number without its source">
       <label class="f">Deliver <small>file nộp và định dạng</small></label><input type="text" id="rDeliver" placeholder="`results/market-researcher.md`, a table with the source of each row.">
+      <label class="f">Được ghi vào <small>thư mục hoặc file, cách nhau bằng dấu phẩy; <code>&lt;task-id&gt;</code> khớp một tên thư mục; bỏ trống = chỉ results/</small></label><input type="text" id="rWrite" placeholder="src/, tests/, docs/tasks/<task-id>/dev.md">
+      <label class="f">Lệnh Bash được chạy <small>mỗi dòng phần đầu của một lệnh; bỏ trống = không chạy được lệnh nào. Cần bật công cụ Bash ở dưới</small></label><textarea id="rBash" style="min-height:3.5rem" placeholder="pytest&#10;python3 -m pytest&#10;git status"></textarea>
       <label class="f">Công cụ</label><div id="rTools"></div><label class="f">MCP server</label><div id="rMcp"></div><label class="f">Skill</label><div id="rSkills"></div>
       <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="mcpForm"><div class="in"><h3>Thêm MCP server</h3><p class="note">Lệnh thêm ở đây chạy trên máy này khi team khởi động, nên chỉ thêm server bạn tin.</p><p class="have">Đã thêm</p><ul class="l" id="mcpList"></ul>
       <div class="row"><div><label class="f">Tên</label><input type="text" id="mName" placeholder="playwright"></div><div><label class="f">Lệnh chạy <small>ví dụ npx</small></label><input type="text" id="mCmd" placeholder="npx"></div></div>
@@ -357,7 +359,7 @@ function renderSet(){
   checks('#rTools',S.tools,picked('#rTools'));checks('#rMcp',S.mcp.map(m=>m.name),picked('#rMcp'));checks('#rSkills',S.allSkills,picked('#rSkills'))}
 const head_=n=>head(n);
 const fillSkill=s=>{$('#sName').value=s?s.name:'';$('#sDesc').value=s?s.description:'';$('#sBody').value=s?s.body:''};
-const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):'';$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';
+const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):'';$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';$('#rWrite').value=r?(r.write||''):'';$('#rBash').value=r?(r.bash||[]).join('\n'):'';
   checks('#rTools',S.tools,r?r.tools:[]);checks('#rMcp',S.mcp.map(m=>m.name),r?(r.mcp||[]):[]);checks('#rSkills',S.allSkills,r?r.skills:[])};
 $('#addRule').onclick=()=>show('ruleForm');
 $('#addSkill').onclick=()=>{fillSkill(null);show('skillForm')};
@@ -365,7 +367,7 @@ $('#addRole').onclick=()=>{fillRole(null);show('roleForm')};
 $('#addMcp').onclick=()=>{$('#mName').value=$('#mCmd').value=$('#mArgs').value='';show('mcpForm')};
 $('#saveRules').onclick=()=>act('/api/rules',{text:$('#rules').value},'Đã lưu rule.','ruleForm');
 $('#saveSkill').onclick=()=>act('/api/skill',{name:$('#sName').value,description:$('#sDesc').value,body:$('#sBody').value},'Đã lưu skill.','skillForm');
-$('#saveRole').onclick=()=>act('/api/role',{name:$('#rName').value,description:$('#rDesc').value,when:$('#rWhen').value,mindset:$('#rMind').value,teamwork:$('#rTeam').value,never:$('#rNever').value,deliver:$('#rDeliver').value,tools:picked('#rTools'),mcp:picked('#rMcp'),skills:picked('#rSkills')},'Đã lưu thành viên.','roleForm');
+$('#saveRole').onclick=()=>act('/api/role',{name:$('#rName').value,description:$('#rDesc').value,when:$('#rWhen').value,mindset:$('#rMind').value,teamwork:$('#rTeam').value,never:$('#rNever').value,deliver:$('#rDeliver').value,write:$('#rWrite').value,bash:$('#rBash').value,tools:picked('#rTools'),mcp:picked('#rMcp'),skills:picked('#rSkills')},'Đã lưu thành viên.','roleForm');
 $('#saveMcp').onclick=()=>act('/api/mcp',{name:$('#mName').value,command:$('#mCmd').value,args:$('#mArgs').value},'Đã lưu MCP server.','mcpForm');
 refresh();
 </script></body></html>

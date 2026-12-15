@@ -157,6 +157,7 @@ dialog footer{padding:.7rem 1.4rem .9rem;font-size:.86rem;color:var(--soft);bord
       <label class="f">Deliver <small>file nộp và định dạng</small></label><input type="text" id="rDeliver" placeholder="`results/market-researcher.md`, a table with the source of each row.">
       <label class="f">Được ghi vào <small>thư mục hoặc file, cách nhau bằng dấu phẩy; <code>&lt;task-id&gt;</code> khớp một tên thư mục; bỏ trống = chỉ results/</small></label><input type="text" id="rWrite" placeholder="src/, tests/, docs/tasks/<task-id>/dev.md">
       <label class="f">Lệnh Bash được chạy <small>mỗi dòng phần đầu của một lệnh; bỏ trống = không chạy được lệnh nào. Cần bật công cụ Bash ở dưới</small></label><textarea id="rBash" style="min-height:3.5rem" placeholder="pytest&#10;python3 -m pytest&#10;git status"></textarea>
+      <label class="f">Lệnh kiểm khi nghiệm thu <small>mỗi dòng một lệnh đơn, chạy trong thư mục team khi task hoàn thành; phải thoát mã 0 mới đạt, sai thì trả việc về (tối đa 2 lần rồi cho qua). Lệnh chạy trên máy này với quyền của bạn</small></label><textarea id="rCheck" style="min-height:3rem" placeholder="python3 -m pytest -q&#10;python3 -m py_compile src/calc.py"></textarea>
       <label class="f">Công cụ</label><div id="rTools"></div><label class="f">MCP server</label><div id="rMcp"></div><label class="f">Skill</label><div id="rSkills"></div>
       <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="mcpForm"><div class="in"><h3>Thêm MCP server</h3><p class="note">Lệnh thêm ở đây chạy trên máy này khi team khởi động, nên chỉ thêm server bạn tin.</p><p class="have">Đã thêm</p><ul class="l" id="mcpList"></ul>
       <div class="row"><div><label class="f">Tên</label><input type="text" id="mName" placeholder="playwright"></div><div><label class="f">Lệnh chạy <small>ví dụ npx</small></label><input type="text" id="mCmd" placeholder="npx"></div></div>
@@ -359,7 +360,7 @@ function renderSet(){
   checks('#rTools',S.tools,picked('#rTools'));checks('#rMcp',S.mcp.map(m=>m.name),picked('#rMcp'));checks('#rSkills',S.allSkills,picked('#rSkills'))}
 const head_=n=>head(n);
 const fillSkill=s=>{$('#sName').value=s?s.name:'';$('#sDesc').value=s?s.description:'';$('#sBody').value=s?s.body:''};
-const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):'';$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';$('#rWrite').value=r?(r.write||''):'';$('#rBash').value=r?(r.bash||[]).join('\n'):'';
+const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):'';$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';$('#rWrite').value=r?(r.write||''):'';$('#rBash').value=r?(r.bash||[]).join('\n'):'';$('#rCheck').value=r?(r.check||[]).join('\n'):'';
   checks('#rTools',S.tools,r?r.tools:[]);checks('#rMcp',S.mcp.map(m=>m.name),r?(r.mcp||[]):[]);checks('#rSkills',S.allSkills,r?r.skills:[])};
 $('#addRule').onclick=()=>show('ruleForm');
 $('#addSkill').onclick=()=>{fillSkill(null);show('skillForm')};
@@ -367,7 +368,7 @@ $('#addRole').onclick=()=>{fillRole(null);show('roleForm')};
 $('#addMcp').onclick=()=>{$('#mName').value=$('#mCmd').value=$('#mArgs').value='';show('mcpForm')};
 $('#saveRules').onclick=()=>act('/api/rules',{text:$('#rules').value},'Đã lưu rule.','ruleForm');
 $('#saveSkill').onclick=()=>act('/api/skill',{name:$('#sName').value,description:$('#sDesc').value,body:$('#sBody').value},'Đã lưu skill.','skillForm');
-$('#saveRole').onclick=()=>act('/api/role',{name:$('#rName').value,description:$('#rDesc').value,when:$('#rWhen').value,mindset:$('#rMind').value,teamwork:$('#rTeam').value,never:$('#rNever').value,deliver:$('#rDeliver').value,write:$('#rWrite').value,bash:$('#rBash').value,tools:picked('#rTools'),mcp:picked('#rMcp'),skills:picked('#rSkills')},'Đã lưu thành viên.','roleForm');
+$('#saveRole').onclick=()=>act('/api/role',{name:$('#rName').value,description:$('#rDesc').value,when:$('#rWhen').value,mindset:$('#rMind').value,teamwork:$('#rTeam').value,never:$('#rNever').value,deliver:$('#rDeliver').value,write:$('#rWrite').value,bash:$('#rBash').value,check:$('#rCheck').value,tools:picked('#rTools'),mcp:picked('#rMcp'),skills:picked('#rSkills')},'Đã lưu thành viên.','roleForm');
 $('#saveMcp').onclick=()=>act('/api/mcp',{name:$('#mName').value,command:$('#mCmd').value,args:$('#mArgs').value},'Đã lưu MCP server.','mcpForm');
 refresh();
 </script></body></html>

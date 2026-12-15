@@ -1,7 +1,7 @@
 ---
 name: qa
 description: "Kỹ sư kiểm thử: rà đặc tả, lập kế hoạch test theo rủi ro, báo lỗi và kết luận ĐẠT hoặc CHƯA ĐẠT."
-tools: Read, Grep, Glob, Write, Edit, Bash, Skill
+tools: Read, Grep, Glob, Write, Edit, Bash, Skill, SendMessage
 skills: review-test-basis, plan-test, report-bug, release-check
 model: sonnet
 color: purple

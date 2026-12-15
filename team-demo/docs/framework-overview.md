@@ -150,6 +150,8 @@ Khi teammate hoàn thành task hoặc rảnh, `check_deliverable.py` đọc dòn
 - File ở chỗ khác (ví dụ `docs/tasks/<task-id>/dev.md`): chỉ cần tồn tại và không rỗng.
 - Không đạt: trả lý do về cho teammate, teammate tự sửa. Tối đa **2 lần trả**, sau đó cho qua để lần chạy không treo.
 - Role không có dòng `Deliver` (ví dụ reviewer) không bị kiểm. Mọi quyết định ghi ở `results/review-log.md`.
+- **Lệnh kiểm theo role** (`check` trong `custom/roles.json`, ô *Lệnh kiểm khi nghiệm thu* ở trang Cài đặt): danh sách lệnh đơn, chạy không qua shell trong thư mục team, mỗi lệnh tối đa 120 giây. Chỉ chạy khi task hoàn thành (`TaskCompleted`) và file nộp đã đạt, không chạy khi `TeammateIdle`. Lệnh nào thoát khác 0, thiếu lệnh hoặc quá giờ thì 1500 ký tự cuối của đầu ra được trả về teammate. Role có `check` được kiểm dù không có dòng `Deliver`. File agent của role có thêm dòng `**Gate:**` để teammate tự chạy trước.
+- Giới hạn: vẫn chỉ trả tối đa 2 lần rồi cho qua, nên lệnh kiểm chưa đạt vẫn có thể lọt. Khi đó `review-log.md` ghi `LET THROUGH ... (lệnh kiểm chưa đạt)` để lead báo lại cho người dùng. Lệnh kiểm chạy bằng quyền của người dùng và do người quản lý khai, teammate không sửa được `custom/`.
 
 ### 4.6 Màn hình theo dõi và Cài đặt team
 

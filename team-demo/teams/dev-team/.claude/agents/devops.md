@@ -1,7 +1,7 @@
 ---
 name: devops
 description: "Kỹ sư DevOps: mở pull request, xây dựng và triển khai, giữ kế hoạch quay lui và xử lý sự cố."
-tools: Read, Grep, Glob, Write, Edit, Bash, Skill
+tools: Read, Grep, Glob, Write, Edit, Bash, Skill, SendMessage
 skills: deploy-checklist, rollback-plan, handle-incident
 model: sonnet
 color: purple

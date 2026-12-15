@@ -22,7 +22,7 @@ OVERRIDES = ROOT / "custom" / "overrides.json"
 MCP_FILE = ROOT / "custom" / "mcp.json"
 SETTINGS = ROOT / ".claude" / "team.settings.json"
 GENERATED = ROOT / ".chat" / "team.settings.json"
-TOOLS = ("Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch")
+TOOLS = ("Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch", "SendMessage")
 NAME = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
 
 
@@ -99,7 +99,15 @@ def apply():
         tools_line = "tools: " + ", ".join(tools)
         skills_line = "skills: " + ", ".join(skills)
         out = []
+        body_line = "**Skills:** use " + ", ".join(f"`{s}`" for s in skills) + "." if skills else None
+        has_body = role not in base and any(x.startswith("**Skills:**") for x in lines)
         for i, x in enumerate(lines):
+            if role not in base and x.startswith("**Skills:**"):  # dòng nhắc skill trong thân file role của project
+                if body_line:
+                    out.append(body_line)
+                continue
+            if role not in base and body_line and not has_body and x.startswith("**Teamwork:**"):
+                out += [body_line, ""]
             if i == t_at:
                 out.append(tools_line)
                 if s_at is None and skills:

@@ -123,6 +123,152 @@ dialog footer{padding:.7rem 1.4rem .9rem;font-size:.86rem;color:var(--soft);bord
 .have{font-size:.8rem;font-weight:600;color:var(--soft);margin:.6rem 0 .1rem}.have+.l:empty::before{content:'Chưa có.';color:var(--soft);font-size:.9rem}
 @media(max-width:760px){.add-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* ===== Cài đặt team: giao diện tinh chỉnh ===== */
+:root{--ring:0 0 0 3px #2457e626;--shadow-lg:0 24px 60px -12px #17233d59,0 8px 20px -8px #17233d33}
+dialog::backdrop{background:#0f1a3366;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+dialog{border-radius:22px;box-shadow:var(--shadow-lg)}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.btn{padding:.34rem 1rem;font-weight:500;transition:border-color .15s,box-shadow .15s,transform .1s,background .15s}
+.btn:hover{border-color:var(--blue);box-shadow:0 2px 8px #2457e61f}.btn:active{transform:translateY(1px)}
+.btn.main{background:linear-gradient(180deg,#3468F0,#2457E6);box-shadow:0 2px 8px #2457e64d,inset 0 1px 0 #ffffff33}
+.btn.main:hover{box-shadow:0 4px 14px #2457e66b,inset 0 1px 0 #ffffff33}
+.btn.del{border-color:#F0CBDA;background:#FFF7FA}.btn.del:hover{border-color:#9B1F5A;box-shadow:0 2px 8px #9b1f5a22}
+input[type=text],textarea{border-radius:12px;border-color:#D3DBE8;background:#FBFCFE;transition:border-color .15s,box-shadow .15s,background .15s}
+input[type=text]:hover,textarea:hover{border-color:#B7C3D9}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:var(--ring);background:var(--white)}
+input[type=text]{padding:.5rem .8rem}
+
+/* khung Cài đặt team */
+#setup{width:min(80rem,calc(100vw - 2rem));background:var(--paper)}
+#setup>header{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ic t x" "ic p x";align-items:center;padding:1.3rem 1.6rem 1.1rem;gap:0 1rem;background:linear-gradient(135deg,#FFFFFE 0%,#EEF3FF 100%);border-bottom:1px solid var(--line);position:relative}
+#setup>header::before{content:"⚙";display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:14px;background:linear-gradient(135deg,#3F66E0,#6F90EE);color:#fff;font-size:1.4rem;box-shadow:0 6px 16px #2457e64d;grid-area:ic}
+#setup>header .tools{grid-area:x}
+#setup>header h2{grid-area:t;margin:0}
+#setup>header h2{font-size:1.4rem;letter-spacing:-.01em}
+#setup>header p{grid-area:p;color:var(--soft);font-size:.92rem}
+#setup .sheet{border-top:0;padding:1.1rem 1.4rem 1.4rem;display:flex;flex-direction:column;gap:1.2rem;scroll-behavior:smooth}
+.sec{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px #17233d0d;overflow:hidden}
+.sec-head{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;padding:1rem 1.4rem .2rem}
+.sec-head h3{font-size:1.05rem;font-weight:650;letter-spacing:-.005em;margin:0}.sec-head span{color:var(--soft);font-size:.86rem}
+
+/* bảng phân quyền */
+#matrix{overflow:auto;max-height:min(58vh,40rem);margin-top:.6rem;border-top:1px solid #EDF0F5}
+#matrix table{min-width:36rem}
+.sheet th,.sheet td{border-bottom:1px solid #F0F3F8;padding:.28rem .5rem}
+.sheet thead th{background:#FFFFFFF2;backdrop-filter:blur(6px);padding-top:.8rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.sheet thead svg{width:3.2rem;height:3.2rem;box-shadow:0 0 0 3px var(--white),0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent);transition:transform .2s,box-shadow .2s}
+.mem-btn{padding:.3rem .2rem;border-radius:14px;transition:background .15s}
+.mem-btn:hover svg{transform:translateY(-2px) scale(1.06);box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--c)}
+.chip{background:color-mix(in srgb,var(--c,#2457E6) 12%,var(--white));color:var(--c,var(--soft));font-weight:500;font-size:.72rem}
+.sheet .group th{background:linear-gradient(90deg,#F4F6FA,#FBFCFE);color:var(--ink);font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;font-weight:700;padding:.5rem 1.4rem;border-left:3px solid var(--blue);border-bottom:1px solid #EDF0F5;border-top:1px solid #EDF0F5}
+.sheet tbody tr:not(.group):hover td{background:#F7F9FD}
+.sheet td:first-child{font-weight:500;font-size:.93rem;color:#27344F}
+.skill-name{font-weight:500;color:inherit;border-radius:6px;padding:.05rem .2rem;margin-left:-.2rem}.skill-name:hover{background:#EAF0FF;color:var(--blue);text-decoration:none}
+.switch i{width:2.3rem;height:1.3rem;background:#CBD4E3;box-shadow:inset 0 1px 2px #17233d1f}
+.switch i::after{width:calc(1.3rem - 4px);height:calc(1.3rem - 4px);box-shadow:0 1px 3px #17233d40}
+.switch input:checked+i::after{transform:translateX(1rem)}
+.switch:hover i{filter:brightness(.96)}
+
+/* thêm vào team */
+.adds{padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+.adds h3{font-size:1.05rem;font-weight:650;margin:0 0 .7rem}
+.add-grid{grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+.add-card{flex-direction:row;align-items:center;gap:.9rem;padding:1rem 1.2rem;border-radius:18px;border:1px solid var(--line);background:var(--white);box-shadow:0 1px 2px #17233d0d;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i b a" "i s a"}
+.add-card{grid-template-rows:auto auto;align-content:center;row-gap:.1rem}.add-card i{grid-area:i;width:3rem;height:3rem;border-radius:14px;margin:0;font-size:1.35rem;background:linear-gradient(135deg,#E6EDFF,#D3E0FF);color:var(--blue)}
+.add-card b{grid-area:b;align-self:end;font-size:1.02rem}.add-card span{grid-area:s;align-self:start}
+.add-card::after{content:"＋";grid-area:a;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--paper);color:var(--soft);font-size:1.1rem;transition:background .15s,color .15s,transform .2s}
+.add-card:hover{transform:translateY(-3px);border-color:#9FB4EE;box-shadow:0 12px 28px -8px #2457e640}
+.add-card:hover::after{background:var(--blue);color:#fff;transform:rotate(90deg)}
+#addRole i{background:linear-gradient(135deg,#FFEBDD,#FFD9BF);color:var(--orange)}
+#addRole:hover{border-color:#F2B58A;box-shadow:0 12px 28px -8px #b84e0b40}#addRole:hover::after{background:var(--orange)}
+
+/* chân trang */
+#setup>footer{display:flex;align-items:flex-start;gap:.6rem;margin:0;padding:.8rem 1.6rem;background:#EEF3FF;border-top:1px solid #DCE6FB;color:#3B4A6B;line-height:1.5}
+#setup>footer::before{content:"i";flex:none;display:grid;place-items:center;width:1.2rem;height:1.2rem;margin-top:.1rem;border-radius:50%;background:var(--blue);color:#fff;font:700 .74rem/1 Georgia,serif}
+
+/* form con (thêm skill / thành viên / popup chi tiết) */
+dialog.form{width:min(48rem,calc(100vw - 2rem));border-radius:22px;background:var(--white)}
+dialog.form .in{padding:0 1.8rem 1.4rem;overflow:auto;max-height:calc(100dvh - 2rem)}
+dialog.form .in>h3{position:sticky;top:0;z-index:3;margin:0 -1.8rem 1rem;padding:1.2rem 1.8rem .9rem;font-size:1.3rem;letter-spacing:-.01em;background:linear-gradient(135deg,#FFFFFE 0%,#EEF3FF 100%);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.7rem}
+dialog.form .in>.note:first-of-type{margin-bottom:.4rem}
+dialog.form label.f{margin:1rem 0 .3rem;font-size:.9rem;color:#27344F}
+dialog.form label.f small{margin-left:.35rem}
+dialog.form .in>p:last-child{position:sticky;bottom:-1.4rem;z-index:3;margin:1.2rem -1.8rem -1.4rem;padding:.9rem 1.8rem;background:#FFFFFFF0;backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;gap:.6rem}
+dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
+#memBody textarea{border-radius:14px;line-height:1.6}
+#memBody textarea[disabled]{background:repeating-linear-gradient(135deg,#F4F6FA 0 10px,#F0F3F8 10px 20px)!important;border-style:dashed}
+
+/* ô chọn công cụ / skill */
+.picks{gap:.5rem;padding:.7rem;background:#F7F9FD;border:1px solid #E6EBF3;border-radius:14px}
+.picks .check{border-radius:99px;padding:.32rem .8rem;box-shadow:0 1px 1px #17233d0a}
+.picks .check:hover{transform:translateY(-1px);box-shadow:0 3px 8px #2457e61f}
+.picks .check:has(input:checked){background:linear-gradient(180deg,#F0F5FF,#E3ECFF);box-shadow:0 2px 8px #2457e626}
+.picks .check:has(input:checked)::after{content:"✓";margin-left:auto;color:var(--blue);font-weight:700}
+@media(max-width:700px){#setup>header{grid-template-areas:'ic t' 'p p' 'x x'}.sec-head{padding:.9rem 1rem .2rem}}
+
+/* nhập từ file */
+.drop{display:grid;justify-items:center;gap:.15rem;padding:1.6rem 1rem;border:2px dashed #B7C8F2;border-radius:18px;background:linear-gradient(180deg,#F7F9FF,#EEF3FF);cursor:pointer;text-align:center;transition:border-color .15s,background .15s,transform .15s}
+.drop:hover,.drop:focus-visible,.drop.over{border-color:var(--blue);background:#E6EEFF}.drop.over{transform:scale(1.01)}
+.drop i{font-style:normal;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:linear-gradient(135deg,#3F66E0,#6F90EE);color:#fff;font-size:1.4rem;margin-bottom:.4rem;box-shadow:0 6px 16px #2457e64d}
+.drop b{font-size:1.02rem;overflow-wrap:anywhere}.drop span{font-size:.86rem;color:var(--soft)}
+.imp-h{margin:1.2rem 0 .4rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--soft)}.imp-h span{background:#EEF1F6;border-radius:99px;padding:0 .5rem;margin-left:.3rem}
+.imp-row{display:flex;gap:.7rem;align-items:flex-start;padding:.65rem .8rem;margin:.35rem 0;border:1px solid var(--line);border-radius:14px;background:var(--white);cursor:pointer;transition:border-color .15s,background .15s}
+.imp-row:hover{border-color:#9FB4EE}.imp-row:has(input:checked){background:#F4F8FF;border-color:#9FB4EE}.imp-row.error{background:#FFF7FA;border-color:#F0CBDA;cursor:not-allowed}
+.imp-row input{margin-top:.3rem;accent-color:#3F66E0;width:1.05rem;height:1.05rem;flex:none}
+.imp-main{display:flex;flex-direction:column;gap:.15rem;min-width:0}.imp-main b{font-weight:600;overflow-wrap:anywhere}
+.imp-main .d{font-size:.88rem;color:var(--soft)}.imp-main code{font-size:.82rem;background:var(--paper);border-radius:8px;padding:.15rem .5rem;overflow-wrap:anywhere;color:#27344F}
+.imp-main .e{font-size:.86rem;color:#9B1F5A}.imp-main .w{font-size:.84rem;color:#8A5A00}.imp-main .w::before{content:"⚠ "}
+.imp-main .t{display:flex;align-items:center;flex-wrap:wrap}.st{font-style:normal;font-size:.72rem;font-weight:600;border-radius:99px;padding:.02rem .55rem;margin-left:.5rem;vertical-align:middle}
+.st.new{background:#DDF3EA;color:#0A6450}.st.overwrite{background:#FFEFD2;color:#8A5A00}.st.error{background:#FBE3EC;color:#9B1F5A}
+.imp-warn{background:#FFF4DE;border:1px solid #F5D9A0;border-radius:12px;padding:.5rem .8rem;font-size:.86rem;color:#6B4A00;margin:.3rem 0}
+.imp-prob{margin:.8rem 0 0;padding:.5rem .8rem .5rem 1.6rem;background:#F4F6FA;border-radius:12px;font-size:.86rem;color:var(--soft)}
+.fmt{margin-top:1.1rem}.fmt summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:.92rem}.fmt pre{font-size:.8rem;margin:.5rem 0}
+#addImport i{background:linear-gradient(135deg,#DDF3EA,#C4EBDA);color:#0A6450}
+#addImport:hover{border-color:#8FD1B6;box-shadow:0 12px 28px -8px #0a645040}#addImport:hover::after{background:#0A6450}
+
+/* ===== Sơ đồ team 2D: cảnh văn phòng ===== */
+#stage{border-radius:20px;padding:0 .8rem;background:
+  repeating-linear-gradient(90deg,#0000 0 6rem,#8a6a3c0f 6rem calc(6rem + 1px)),
+  linear-gradient(180deg,#E4ECF8 0,#E4ECF8 30%,#C7B08C 30%,#C7B08C calc(30% + 5px),#F3EADA calc(30% + 5px),#EFE3CE 100%);
+  box-shadow:inset 0 0 0 1px #17233d14}
+.card{background:none;border-radius:0;overflow:visible;padding:0;display:flex;flex-direction:column;align-items:center;min-width:0}
+.card.busy,.card.think,.card.ask{box-shadow:none}.card::after{display:none}.card.away{opacity:1}
+.seat{position:relative;width:100%;max-width:15rem;aspect-ratio:4/3;flex:none}
+.seat::before{content:"";position:absolute;left:4%;right:4%;bottom:-6%;height:24%;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,#0000);filter:blur(1px)}
+.seat .face{position:absolute;left:9%;top:10%;width:46%;height:auto;aspect-ratio:1;margin:0;background:none;transition:filter .3s}
+.seat .face>svg.art{inset:0;width:100%;height:100%}
+.seat .face .ring{display:none}
+.card .face .dots{right:-.5rem;top:-.6rem}
+.desk{position:absolute;left:0;bottom:0;width:100%;height:auto;overflow:visible}
+.scr{fill:#0F1A33;transition:fill .3s}.ln{fill:#fff;opacity:0;transform-box:fill-box;transform-origin:left}
+.busy .scr,.think .scr{fill:color-mix(in srgb,var(--c) 38%,#0F1A33)}.ask .scr{fill:#5E4300}
+.busy .ln,.think .ln,.ask .ln{opacity:.9}.ready .ln{opacity:.3}.ready .scr{fill:#1C2A4D}
+.busy .ln{animation:type 1.3s ease-in-out infinite}.busy .ln:nth-child(2){animation-delay:.25s}.busy .ln:nth-child(3){animation-delay:.5s}
+.paper{display:none}.filed .paper{display:block}
+.busy .seat .face{animation:work .55s ease-in-out infinite alternate}.think .seat .face{animation:ponder 2.2s ease-in-out infinite}
+.rest .seat .face,.away .seat .face{filter:grayscale(.75) opacity(.7)}
+@keyframes type{0%,100%{transform:scaleX(.35)}50%{transform:scaleX(1)}}
+@keyframes work{to{transform:translateY(-2.5%)}}@keyframes ponder{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.rest .seat::after,.away .seat::after{content:"z z z";position:absolute;left:46%;top:2%;font:700 .8rem/1 Georgia,serif;letter-spacing:.15em;color:#8A94A8;animation:zzz 2.4s ease-in-out infinite}
+@keyframes zzz{0%,100%{opacity:.2;transform:translateY(4px)}50%{opacity:1;transform:translateY(-4px)}}
+/* bong bóng: người này đang làm gì */
+.bubble{width:100%;min-height:3.6em;display:flex;align-items:flex-end;justify-content:center;margin-bottom:-.1rem}
+.bubble .doing{position:relative;margin:0;height:auto;max-width:100%;background:var(--white);border:2px solid color-mix(in srgb,var(--c) 45%,var(--white));border-radius:14px;padding:.25rem .7rem;font-size:.82rem;line-height:1.35;text-align:center;color:var(--ink);box-shadow:0 4px 12px #17233d1a;animation:pop2 .25s ease-out}
+.bubble .doing:empty{display:none}.think .bubble .doing:empty{display:block;min-width:3rem}.think .bubble .doing:empty::before{content:"• • •";letter-spacing:.18em;color:var(--c)}
+.bubble .doing::after{content:"";position:absolute;left:50%;bottom:-7px;width:11px;height:11px;background:inherit;border:inherit;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
+.busy .bubble .doing{background:color-mix(in srgb,var(--c) 9%,var(--white));border-color:var(--c)}.ask .bubble .doing{background:#FFF4DE;border-color:var(--amber)}
+@keyframes pop2{from{opacity:0;transform:translateY(6px) scale(.94)}}
+.card .who-info{text-align:center;margin-top:.5rem;display:flex;flex-direction:column;align-items:center}.card .who-info .name{margin-top:0}
+.card .count{min-height:1.2em}
+/* lead và bạn ngồi bàn lớn, thông tin ở bên cạnh */
+.boss .seat{width:calc(var(--face)*2.6);max-width:none}.boss .who-info{left:calc(100% + .4rem);max-width:12rem}
+.boss.me .seat .face{left:12%}
+@media(max-width:620px){.boss .who-info{max-width:8rem}}
+.team{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.6rem .8rem;margin-top:clamp(2.4rem,7vh,4.5rem);padding-bottom:1.2rem}
+.bubble .doing{width:max-content;max-width:calc(100% + 1.6rem);-webkit-line-clamp:3}
 </style></head><body>
 <header class="bar"><h1><b>TEAM</b>Demo agent team</h1>
 <ol id="steps" aria-label="Tiến độ"><li><i></i>Giao việc</li><li><i></i>Nghiên cứu</li><li><i></i>Viết báo cáo</li><li><i></i>Kiểm tra</li><li><i></i>Hoàn tất</li></ol>
@@ -139,10 +285,10 @@ dialog footer{padding:.7rem 1.4rem .9rem;font-size:.86rem;color:var(--soft);bord
 <dialog id="files" aria-labelledby="filesT"><header><h2 id="filesT">Kết quả</h2><p>File team ghi vào results/ và nhật ký cổng chất lượng.</p><div class="tools"><button class="btn main" data-close>Đóng</button></div></header>
 <div class="sheet"><div class="panel"><ul class="l" id="fileList"></ul><pre id="view" hidden></pre></div><div class="panel"><h3>Cổng chất lượng</h3><pre id="gate"></pre></div></div></dialog>
 
-<dialog id="setup" aria-labelledby="setupT"><header><h2 id="setupT">Cài đặt team</h2><p>Chọn skill, công cụ, MCP cho từng thành viên, và thêm rule, skill, thành viên mới.</p><div class="tools"><button class="btn main" data-close>Đóng</button></div></header>
+<dialog id="setup" aria-labelledby="setupT"><header><h2 id="setupT">Cài đặt team</h2><p>Chọn skill, công cụ, MCP cho từng thành viên, và thêm skill, thành viên mới.</p><div class="tools"><button class="btn main" data-close>Đóng</button></div></header>
 <div class="sheet" tabindex="-1">
-  <div id="matrix"></div>
-<section class="adds"><h3>Thêm vào team</h3><div class="add-grid"><button class="add-card" id="addRule"><i>§</i><b>Rule</b><span>Quy tắc chung cho cả team</span></button><button class="add-card" id="addSkill"><i>✦</i><b>Skill</b><span>Cách làm một việc</span></button><button class="add-card" id="addRole"><i>☺</i><b>Thành viên</b><span>Teammate mới</span></button><button class="add-card" id="addMcp"><i>⚡</i><b>MCP</b><span>Nối dịch vụ ngoài</span></button></div></section>
+  <section class="sec"><div class="sec-head"><h3>Phân quyền theo thành viên</h3><span>Bật/tắt skill, công cụ, MCP. Bấm vào tên thành viên để xem và sửa chi tiết.</span></div><div id="matrix"></div></section>
+<section class="adds"><h3>Thêm vào team</h3><div class="add-grid"><button class="add-card" id="addSkill"><i>✦</i><b>Skill</b><span>Cách làm một việc</span></button><button class="add-card" id="addRole"><i>☺</i><b>Thành viên</b><span>Teammate mới</span></button><button class="add-card" id="addImport"><i>⇪</i><b>Nhập từ file</b><span>Zip hoặc md có skill, thành viên, MCP</span></button></div></section>
 <dialog class="form" id="ruleForm"><div class="in"><h3>Thêm rule</h3><p class="note">Mỗi dòng một rule, áp dụng cho cả team. Không thay được rule an toàn mặc định.</p><textarea id="rules" style="min-height:8rem" placeholder="- Câu trả lời mở đầu bằng một dòng TL;DR.&#10;- Mọi con số phải có nguồn."></textarea>
       <p><button class="btn main" id="saveRules">Lưu rule</button> <button class="btn" data-cancel="ruleForm">Hủy</button></p></div></dialog><dialog class="form" id="skillForm"><div class="in"><h3>Thêm skill</h3><p class="note">Skill mặc định (chỉ đọc): <span id="defSkills"></span></p>
       <div class="row"><div><label class="f">Tên skill <small>chữ thường, số, gạch ngang</small></label><input type="text" id="sName" placeholder="improve-page"></div>
@@ -153,11 +299,44 @@ dialog footer{padding:.7rem 1.4rem .9rem;font-size:.86rem;color:var(--soft);bord
       <div><label class="f">Vai trò <small>một câu</small></label><input type="text" id="rDesc" placeholder="Market researcher. Finds who the rivals are and what they offer."></div></div>
       <label class="f">Lead giao việc cho thành viên này khi nào?</label><input type="text" id="rWhen" placeholder="Khi cần so sánh với đối thủ">
       <label class="f">Mindset <small>cách nghĩ khi làm việc</small></label><textarea id="rMind" style="min-height:4rem" placeholder="Numbers about rivals are only worth what their source is worth."></textarea>
-      <label class="f">Teamwork <small>mỗi dòng một việc: gặp tình huống nào thì nhắn ai</small></label><textarea id="rTeam" style="min-height:4.5rem" placeholder="Found a page that beats ours? Message the writer at once with the link.&#10;Rival keeps coming back? Tell the reviewer the name."></textarea>
+      <label class="f">Teamwork <small>mỗi dòng một việc: nhận việc từ ai, bàn giao cho ai, lỗi trả về cho ai</small></label><textarea id="rTeam" style="min-height:4.5rem" placeholder="Found a page that beats ours? Message the writer at once with the link.&#10;Rival keeps coming back? Tell the reviewer the name."></textarea>
       <label class="f">Never <small>điều không được làm</small></label><input type="text" id="rNever" placeholder="promise a result, quote a number without its source">
       <label class="f">Deliver <small>file nộp và định dạng</small></label><input type="text" id="rDeliver" placeholder="`results/market-researcher.md`, a table with the source of each row.">
       <label class="f">Công cụ</label><div class="picks" id="rTools"></div><label class="f">MCP server</label><div class="picks" id="rMcp"></div><label class="f">Skill</label><div class="picks" id="rSkills"></div>
-      <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="memberInfo"><div class="in" id="memBody"></div></dialog><dialog class="form" id="mcpForm"><div class="in"><h3>Thêm MCP server</h3><p class="note">Lệnh thêm ở đây chạy trên máy này khi team khởi động, nên chỉ thêm server bạn tin.</p><p class="have">Đã thêm</p><ul class="l" id="mcpList"></ul>
+      <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="importForm"><div class="in"><h3>Nhập từ file</h3>
+<p class="note">Chọn file <b>.zip</b> hoặc <b>.md</b> chứa skill, thành viên, MCP. Bạn xem trước và chọn mục cần nhập, rồi bấm Nhập là có dữ liệu ngay.</p>
+<label class="drop" id="drop" tabindex="0"><input type="file" id="impFile" accept=".zip,.md,.markdown" hidden><i>⇪</i><b id="dropT">Kéo file vào đây</b><span id="dropS">hoặc bấm để chọn file · .zip, .md · tối đa 5 MB</span></label>
+<div id="impList"></div>
+<details class="fmt"><summary>File cần viết thế nào?</summary>
+<p class="note"><b>File .md đơn</b>, đầu file có <code>type</code>:</p>
+<pre>---
+type: skill
+name: seo-audit
+description: Audit a page for SEO. Use when asked to review a page.
+---
+# Các bước
+1. Kiểm tiêu đề và H1.</pre>
+<pre>---
+type: teammate
+name: seo-analyst
+description: SEO analyst. Reviews pages.
+tools: Read, Grep, WebFetch
+skills: seo-audit
+---
+## Lead giao việc khi
+cần rà soát trang
+## Mindset
+Evidence before opinion.
+## Never
+invent a ranking</pre>
+<pre>---
+type: mcp
+name: fetch
+command: uvx
+args: mcp-server-fetch
+---</pre>
+<p class="note"><b>File .zip</b> gộp nhiều mục: <code>skills/&lt;tên&gt;/SKILL.md</code>, <code>agents/&lt;tên&gt;.md</code> (khuôn như trên), <code>mcp.json</code> (dạng <code>{"mcpServers": {...}}</code>).</p></details>
+<p><button class="btn main" id="impGo" disabled>Nhập</button> <button class="btn" data-cancel="importForm">Hủy</button></p></div></dialog><dialog class="form" id="memberInfo"><div class="in" id="memBody"></div></dialog><dialog class="form" id="mcpForm"><div class="in"><h3>Thêm MCP server</h3><p class="note">Lệnh thêm ở đây chạy trên máy này khi team khởi động, nên chỉ thêm server bạn tin.</p><p class="have">Đã thêm</p><ul class="l" id="mcpList"></ul>
       <div class="row"><div><label class="f">Tên</label><input type="text" id="mName" placeholder="playwright"></div><div><label class="f">Lệnh chạy <small>ví dụ npx</small></label><input type="text" id="mCmd" placeholder="npx"></div></div>
       <label class="f">Tham số <small>ví dụ -y @playwright/mcp@latest</small></label><input type="text" id="mArgs" placeholder="-y @playwright/mcp@latest">
       <p><button class="btn main" id="saveMcp">Lưu MCP</button> <button class="btn" data-cancel="mcpForm">Hủy</button></p></div></dialog>
@@ -198,12 +377,15 @@ const STATE={ready:'Chờ lệnh',busy:'Đang làm',think:'Đang nghĩ',ask:'Ch�
 let W,S,M,nodes={},rosterKey='',lastFeed='',drawnRun='',opened=new Set();
 const time=t=>new Date(t).toLocaleTimeString('vi-VN',{hour12:false});
 
+/* Bàn làm việc 2D: màn hình, bàn phím, tờ báo cáo; trạng thái đổi qua class của .actor */
+const DESK='<svg class="desk" viewBox="0 0 200 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="mon"><rect x="128" y="0" width="64" height="42" rx="6" fill="#26324D"/><rect class="scr" x="133" y="5" width="54" height="30" rx="3"/><g class="lns"><rect class="ln" x="138" y="10" width="34" height="3" rx="1.5"/><rect class="ln" x="138" y="17" width="44" height="3" rx="1.5"/><rect class="ln" x="138" y="24" width="26" height="3" rx="1.5"/></g><rect x="154" y="40" width="12" height="5" fill="#26324D"/></g><rect x="10" y="48" width="180" height="32" rx="5" fill="#B98350"/><rect x="4" y="34" width="192" height="16" rx="7" fill="#DDAB70"/><rect x="4" y="46" width="192" height="4" fill="#0000001a"/><rect x="20" y="58" width="56" height="7" rx="3.5" style="fill:var(--c)" opacity=".9"/><rect x="58" y="37" width="48" height="7" rx="3" fill="#EEF1F7"/><g class="paper"><rect x="108" y="20" width="22" height="17" rx="2" fill="#fff" stroke="#C3CEDF" transform="rotate(-6 119 28)"/><path d="M113 29l4 4 8-9" fill="none" stroke="#0A6450" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
 function buildStage(){
   const ORD=['researcher','writer','reviewer'],rank=n=>ORD.includes(n)?ORD.indexOf(n):9,names=W.roster.map(r=>r.name).filter(n=>n!=='lead').sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)),key=names.join(',');
   if(key===rosterKey)return;rosterKey=key;nodes={};$('#top').textContent='';$('#team').textContent='';
   for(const id of ['human','lead',...names]){
     const d=document.createElement('div'),boss=id==='lead'||id==='human';d.className='actor '+(boss?'boss'+(id==='human'?' me':''):'card');d.style.setProperty('--c',cast(id).color);
-    d.innerHTML=`<div class="face"><div class="ring"></div>${art(id)}${DOTS}</div><div class="who-info"><p class="name">${esc(cast(id).name)}${W.roster.find(r=>r.name===id&&r.custom)?' <span class="chip">thêm</span>':''}</p><p class="id">${esc(cast(id).tag)}</p><span class="pill"></span><p class="doing"></p><p class="count"></p></div>`;
+    const who=`<p class="name">${esc(cast(id).name)}${W.roster.find(r=>r.name===id&&r.custom)?' <span class="chip">thêm</span>':''}</p><p class="id">${esc(cast(id).tag)}</p><span class="pill"></span>`,seat=`<div class="seat"><div class="face"><div class="ring"></div>${art(id)}${DOTS}</div>${DESK}</div>`;
+    d.innerHTML=boss?`${seat}<div class="who-info">${who}<p class="doing"></p><p class="count"></p></div>`:`<div class="bubble"><p class="doing"></p></div>${seat}<div class="who-info">${who}<p class="count"></p></div>`;
     (boss?$('#top'):$('#team')).append(d);
     nodes[id]=d;d.q={pill:d.querySelector('.pill'),doing:d.querySelector('.doing'),count:d.querySelector('.count'),face:d.querySelector('.face')};
   }
@@ -240,6 +422,7 @@ function paint(){
 
 /* ---------- hội thoại ---------- */
 function tagOf(e){const x=e.text,a=e.actor,b=e.to;
+  const m=/^\s*\[(BÀN GIAO|TRẢ LẠI|ĐẠT|KẸT)\]/i.exec(x);if(m)return{'BÀN GIAO':['Bàn giao'],'TRẢ LẠI':['Trả lại','back'],'ĐẠT':['Đạt','pass'],'KẸT':['Kẹt','back']}[m[1].toUpperCase()];
   if(a==='human')return['Giao việc'];
   if(a==='reviewer'){if(/chưa đạt|không đạt|trả lại|cần sửa|sửa lại|NOT YET|CHƯA/i.test(x))return['Trả lại','back'];if(/PASS|đạt yêu cầu|đã đạt|ĐẠT/.test(x))return['Đạt','pass']}
   if(a==='lead')return b==='human'?['Báo cáo']:['Giao việc'];
@@ -267,7 +450,7 @@ function feed(){
     html+=`<li class="msg${e.actor==='human'?' me':''}${same?' same':''}" style="--c:${c.color}">${head(e.actor,'ava')}<div class="meta"><b>${esc(c.name)}</b><span class="to" style="--t:${o.color}">→ ${head(e.to)}${esc(nm(e.to))}</span><span class="tag ${kind||''}">${label}</span>${e.read!==undefined?`<span class="seen">${e.read?'Đã đọc':'Đã gửi'}</span>`:''}<time>${time(e.t)}</time></div><div class="text${opened.has(k)?' open':''}" data-k="${esc(k)}"><p>${esc(e.text)}</p>${e.detail?`<details><summary class="seen">Nội dung giao việc</summary><p style="white-space:pre-line;display:block">${esc(e.detail)}</p></details>`:''}<button class="more" type="button" hidden>Xem tiếp</button></div></li>`}
   f.innerHTML=html;
   f.querySelectorAll('.text').forEach(box=>{const p=box.querySelector('p'),b=box.querySelector('.more');if(box.classList.contains('open')||p.scrollHeight>p.clientHeight+4){b.hidden=false;b.textContent=box.classList.contains('open')?'Thu gọn':'Xem tiếp'}});
-  put($('#horenso'),msgs.length?`Giao việc ${n['Giao việc']||0}  Báo cáo ${n['Báo cáo']||0}`:'');
+  put($('#horenso'),msgs.length?`Giao việc ${n['Giao việc']||0}  Bàn giao ${n['Bàn giao']||0}  Trả lại ${n['Trả lại']||0}  Báo cáo ${n['Báo cáo']||0}`:'');
   if(fresh||near)f.scrollTop=f.scrollHeight}
 $('#feed').onclick=e=>{const b=e.target.closest('.more');if(!b)return;const box=b.parentElement,k=box.dataset.k;
   if(box.classList.toggle('open'))opened.add(k);else opened.delete(k);b.textContent=box.classList.contains('open')?'Thu gọn':'Xem tiếp'};
@@ -355,12 +538,11 @@ function renderSet(){
   checks('#rTools',S.tools,picked('#rTools'));checks('#rMcp',S.mcp.map(m=>m.name),picked('#rMcp'));checks('#rSkills',S.allSkills,picked('#rSkills'))}
 const head_=n=>head(n);
 const fillSkill=s=>{$('#sName').value=s?s.name:'';$('#sDesc').value=s?s.description:'';$('#sBody').value=s?s.body:''};
-const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):'';$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';
+const DEF_TEAM="Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.";
+const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):DEF_TEAM;$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';
   checks('#rTools',S.tools,r?r.tools:[]);checks('#rMcp',S.mcp.map(m=>m.name),r?(r.mcp||[]):[]);checks('#rSkills',S.allSkills,r?r.skills:[])};
-$('#addRule').onclick=()=>show('ruleForm');
 $('#addSkill').onclick=()=>{fillSkill(null);show('skillForm')};
 $('#addRole').onclick=()=>{fillRole(null);show('roleForm')};
-$('#addMcp').onclick=()=>{$('#mName').value=$('#mCmd').value=$('#mArgs').value='';show('mcpForm')};
 $('#saveRules').onclick=()=>act('/api/rules',{text:$('#rules').value},'Đã lưu rule.','ruleForm');
 $('#saveSkill').onclick=()=>act('/api/skill',{name:$('#sName').value,description:$('#sDesc').value,body:$('#sBody').value},'Đã lưu skill.','skillForm');
 $('#saveRole').onclick=()=>act('/api/role',{name:$('#rName').value,description:$('#rDesc').value,when:$('#rWhen').value,mindset:$('#rMind').value,teamwork:$('#rTeam').value,never:$('#rNever').value,deliver:$('#rDeliver').value,tools:picked('#rTools'),mcp:picked('#rMcp'),skills:picked('#rSkills')},'Đã lưu thành viên.','roleForm');
@@ -392,6 +574,48 @@ function memberInfo(name){
     act('/api/role',b,'Đã lưu thành viên '+name+'.','memberInfo')};
   const d=$('#memberInfo');if(!d.open)d.showModal();d.scrollTop=0}
 $('#matrix').addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(b)memberInfo(b.dataset.mem)});
+
+/* Nhập từ file: gửi file lên đọc thử (chưa ghi), người dùng chọn mục, rồi mới ghi. */
+let IMP=null;
+const IMP_KIND=[['role','Thành viên'],['skill','Skill'],['mcp','MCP server']],IMP_ST={new:'Mới',overwrite:'Ghi đè',error:'Lỗi'};
+function impRender(){
+  const L=$('#impList');
+  if(!IMP){L.innerHTML='';$('#impGo').disabled=true;$('#impGo').textContent='Nhập';return}
+  let h='';
+  if(IMP.problems.length)h+='<ul class="imp-prob">'+IMP.problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>';
+  for(const [k,t] of IMP_KIND){const rows=IMP.items.filter(i=>i.kind===k);if(!rows.length)continue;
+    h+='<h4 class="imp-h">'+t+' <span>'+rows.length+'</span></h4>';
+    if(k==='mcp')h+='<p class="imp-warn">MCP chạy lệnh trên máy này khi team khởi động. Chỉ nhập khi bạn tin nguồn của file. Mặc định chưa chọn.</p>';
+    h+=rows.map(i=>'<label class="imp-row '+i.status+'"><input type="checkbox" data-k="'+esc(i.key)+'"'+(i.status==='error'||k==='mcp'?'':' checked')+(i.status==='error'?' disabled':'')+'>'
+      +'<span class="imp-main"><span class="t"><b>'+esc(i.name)+'</b><em class="st '+i.status+'">'+IMP_ST[i.status]+'</em></span>'
+      +(i.desc?'<span class="d">'+esc(i.desc)+'</span>':'')+(i.detail?'<code>'+esc(i.detail)+'</code>':'')
+      +(i.error?'<span class="e">'+esc(i.error)+'</span>':'')+i.warn.map(w=>'<span class="w">'+esc(w)+'</span>').join('')+'</span></label>').join('')}
+  L.innerHTML=h;impCount()}
+function impCount(){const n=document.querySelectorAll('#impList input[data-k]:checked').length;$('#impGo').disabled=!n;$('#impGo').textContent=n?'Nhập '+n+' mục':'Nhập'}
+function impRead(f){
+  if(!f)return;
+  if(f.size>5e6){say('File quá lớn (tối đa 5 MB)',true);return}
+  const r=new FileReader();
+  r.onload=async()=>{const data=String(r.result).split(',')[1]||'';
+    try{const j=await api('/api/import/preview',{name:f.name,data});IMP={name:f.name,data,items:j.items,problems:j.problems};$('#dropT').textContent=f.name;$('#dropS').textContent='Bấm để chọn file khác'}
+    catch(e){IMP=null;say(e.message,true)}
+    impRender()};
+  r.readAsDataURL(f)}
+$('#addImport').onclick=()=>{IMP=null;$('#impFile').value='';$('#dropT').textContent='Kéo file vào đây';$('#dropS').textContent='hoặc bấm để chọn file · .zip, .md · tối đa 5 MB';impRender();show('importForm')};
+$('#drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#impFile').click()}});
+$('#impFile').addEventListener('change',e=>impRead(e.target.files[0]));
+for(const ev of['dragenter','dragover'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('over')});
+for(const ev of['dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('over')});
+$('#drop').addEventListener('drop',e=>impRead(e.dataTransfer.files[0]));
+$('#impList').addEventListener('change',impCount);
+$('#impGo').onclick=async()=>{
+  const pick=[...document.querySelectorAll('#impList input[data-k]:checked')].map(x=>x.dataset.k);
+  $('#impGo').disabled=true;
+  try{const j=await api('/api/import/apply',{name:IMP.name,data:IMP.data,pick});
+    const bad=j.errors.map(x=>x.key+': '+x.error).join('\n');
+    say('Đã nhập '+j.done.length+' mục.'+(bad?'\nLỗi:\n'+bad:(j.applied?'\n'+j.applied:'')),!!bad&&!j.done.length);
+    $('#importForm').close();await loadSet()}
+  catch(e){say(e.message,true);impCount()}};
 
 refresh();
 </script></body></html>

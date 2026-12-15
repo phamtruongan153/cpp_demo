@@ -19,6 +19,7 @@ Chỉ làm khi người dùng gõ `/make-team`. Chạy từ thư mục gốc c�
 ## 2. Khóa của mỗi role (khi soạn JSON)
 Mỗi role là một object với các khóa: `name`, `description`, `when`, `mindset`, `teamwork`, `never`, `deliver`, `tools`, `mcp`, `skills`.
 - `tools`: chỉ chọn trong `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash`, `WebSearch`, `WebFetch`, `SendMessage`.
+- `teamwork`: mỗi dòng một việc theo luật tiếp sức của team: nhận việc từ ai, bàn giao cho ai (`[BÀN GIAO]`), lỗi trả về cho ai (`[TRẢ LẠI]`). Role cuối chuỗi báo lead. Không viết "báo lead khi xong" cho role không ở cuối.
 - `mcp` và `skills`: để `[]` nếu không cần. Skill chỉ được chọn nếu đã có sẵn trong team.
 
 ## 3. Tạo thư mục team

@@ -82,6 +82,10 @@ python3 monitor/new_team.py <tên>      # tên: chữ thường, số, gạch ng
 
 `new_team.py` chép `core/` thành `teams/<tên>/`, tạo `data/`, `secret/`, `results/`, rồi chạy `./run-team.sh sync`. Team mới **chỉ đọc `core/`**, không đọc thư mục gốc hay team khác. Sửa `core/` sau này chỉ ảnh hưởng team tạo sau; team đã có giữ nguyên.
 
+### 4.1b Cách team trao đổi: tiếp sức
+
+Lead giao việc một lần rồi lùi lại. Các thành viên tự bàn giao cho nhau (`[BÀN GIAO]`), người nhận kiểm đầu vào (`[ĐẠT]` hoặc `[TRẢ LẠI]` kèm danh sách lỗi), người làm sai tự sửa và bàn giao lại, lặp đến khi đạt mới sang bước sau. Quá 5 vòng cùng một lỗi thì gửi `[KẸT]` cho lead. Chỉ thành viên cuối chuỗi báo cáo cho lead. Luật nằm ở `CLAUDE.md` (mục "How we work together"), cách dựng chuỗi nằm ở skill `run-team`, và dòng Teamwork mặc định của role thêm do `agent_file()` trong `custom-ui.py` sinh. Cả ba nằm trong `core/` nên team tạo mới bằng `new_team.py` có luật này; team tạo trước đó chỉ có khi được cập nhật.
+
 ### 4.2 Chạy team: `cd teams/<tên> && ./run-team.sh`
 
 ```

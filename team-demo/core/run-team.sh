@@ -36,6 +36,7 @@ sync_custom() {
     if [[ -e ".claude/skills/$name" ]]; then echo "  BỎ QUA skill '$name': trùng tên với skill mặc định"; continue; fi
     cp -R "$d" ".claude/skills/$name" && touch ".claude/skills/$name/.from-custom" && echo "  Lớp project: đã nạp skill '$name'"
   done
+  [[ -f custom-ui.py && -s custom/roles.json ]] && python3 custom-ui.py --sync-agents
   # Project roles: copied as NEW agent files. Names are listed in .claude/.custom-agents so they can be removed later.
   local a f
   if [[ -f .claude/.custom-agents ]]; then

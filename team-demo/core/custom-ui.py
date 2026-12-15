@@ -7,7 +7,7 @@
 Mọi thứ user chỉnh ghi vào custom/; không file mặc định nào trong .claude/ bị sửa.
 Chỉ nghe ở 127.0.0.1, không gửi gì ra ngoài.
 """
-import base64, json, re, secrets, shlex, shutil, subprocess, sys, webbrowser
+import base64, json, re, secrets, shlex, shutil, subprocess, sys, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -111,6 +111,7 @@ def agent_skills(name, custom_roles):
 
 
 def state():
+    sync_agents()
     d_skills, d_agents = defaults()
     mine = custom_skills()
     return {"rules": RULES.read_text(encoding="utf-8") if RULES.exists() else EMPTY_RULES,
@@ -120,6 +121,7 @@ def state():
 
 
 def matrix():
+    sync_agents()
     """Bảng bật/tắt: mỗi thành viên một cột; skill, công cụ, MCP mỗi loại một nhóm hàng."""
     d_skills, d_agents = defaults()
     roles = load_roles()
@@ -212,8 +214,8 @@ def agent_file(role):
     if role["skills"]:
         lines += ["**Skills:** use " + ", ".join(f"`{x}`" for x in role["skills"]) + ".", ""]
     team = [x.strip(" -*") for x in role.get("teamwork", "").splitlines() if x.strip(" -*")]
-    lines += ["**Teamwork:**", "- Report to the lead when done: result, source, what is missing.",
-              "- Unsure? Ask the lead. Never guess a number."] + [f"- {x}" for x in team] + [""]
+    if team:  # đúng những dòng khai ở Cài đặt team; luật tiếp sức chung nằm ở CLAUDE.md
+        lines += ["**Teamwork:**"] + [f"- {x}" for x in team] + [""]
     never = " ".join(role.get("never", "").split())
     write = role.get("write") or "results/"
     bash = role.get("bash") or []
@@ -235,6 +237,10 @@ def write_team():
             path.unlink()
     for role in roles:
         (AGENTS / f"{role['name']}.md").write_text(agent_file(role), encoding="utf-8")
+    write_index(roles)
+
+
+def write_index(roles):
     if not roles:
         TEAM.write_text(EMPTY_TEAM, encoding="utf-8")
         return
@@ -243,6 +249,74 @@ def write_team():
              "Tên và agent type của teammate là tên role.", ""]
     lines += [f"- `{r['name']}`: {r['description']} Giao khi: {r['when'] or 'lead thấy cần'}." for r in roles]
     TEAM.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+# Các mục văn bản của một role có thể sửa thẳng trong custom/agents/<role>.md: web đọc lại chúng vào roles.json.
+DEFAULT_TEAMWORK = (
+    "Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good." "\n"
+    "Only the last teammate of the chain reports to the lead: result, source, what is missing." "\n"
+    "Unsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number."
+)
+
+LIMITS = {"description": 200, "mindset": 1000, "teamwork": 1500, "deliver": 500}
+SYNC_LOCK = threading.Lock()
+
+
+def read_agent(path):
+    """Đọc lại description, mindset, teamwork, deliver từ file agent do agent_file() sinh. None nếu không đúng khuôn."""
+    match = re.match(r"---\n(.*?)\n---\n(.*)$", path.read_text(encoding="utf-8"), re.S)
+    if not match:
+        return None
+    head, body = match.groups()
+    desc = re.search(r"^description:\s*(.*)$", head, re.M)
+    desc = desc.group(1).strip() if desc else ""
+    if desc.startswith('"'):
+        try:
+            desc = json.loads(desc)
+        except ValueError:
+            pass
+    got = {"description": " ".join(desc.split())}
+    block = lambda key: re.search(r"^\*\*" + key + r":\*\*[ \t]*(.*?)(?=\n\*\*|\Z)", body, re.M | re.S)
+    mind = block("Mindset")
+    if mind:
+        got["mindset"] = " ".join(mind.group(1).split())
+    team = block("Teamwork")
+    got["teamwork"] = "\n".join(x.strip()[1:].strip() for x in team.group(1).splitlines() if x.strip().startswith("-")) if team else ""
+    deliver = block("Deliver")
+    if deliver:
+        value = " ".join(deliver.group(1).split()).removesuffix("Speak the team language.").strip()
+        got["deliver"] = "" if value == f"`results/{path.stem}.md`, in the format given with the task." else value
+    return got
+
+
+def sync_agents():
+    """Giữ roles.json và custom/agents/ khớp nhau theo bên nào mới hơn.
+    File agent sửa tay (mới hơn roles.json): các mục văn bản được đưa ngược vào roles.json, web thấy ngay.
+    roles.json sửa tay (mới hơn file agent): file agent được sinh lại từ roles.json."""
+    with SYNC_LOCK:
+        roles = load_roles()
+        if not roles:
+            return
+        base = ROLES.stat().st_mtime
+        changed, stale = False, []
+        for role in roles:
+            path = AGENTS / f"{role['name']}.md"
+            if path.exists() and path.read_text(encoding="utf-8") == agent_file(role):
+                continue
+            if not path.exists() or path.stat().st_mtime <= base:
+                stale.append(role)
+                continue
+            for key, value in (read_agent(path) or {}).items():
+                if value != role.get(key, "") and len(value) <= LIMITS[key] and (value or key in ("teamwork", "deliver")):
+                    role[key] = value
+                    changed = True
+            stale.append(role)
+        if changed:
+            write_json(ROLES, roles)
+            write_index(roles)
+        AGENTS.mkdir(exist_ok=True)
+        for role in stale:
+            (AGENTS / f"{role['name']}.md").write_text(agent_file(role), encoding="utf-8")
 
 
 def command_list(value, label):
@@ -270,7 +344,7 @@ def save_role(body):
             "description": " ".join(text(body.get("description"), "Mô tả", 200).split()),
             "when": " ".join(text(body.get("when"), "Giao khi", 300, required=False).split()),
             "mindset": " ".join(text(body.get("mindset"), "Tư duy", 1000).split()),
-            "teamwork": text(body.get("teamwork"), "Phối hợp", 1500, required=False),
+            "teamwork": text(body.get("teamwork"), "Phối hợp", 1500, required=False) or DEFAULT_TEAMWORK,
             "never": " ".join(text(body.get("never"), "Không được làm", 500, required=False).split()),
             "deliver": " ".join(text(body.get("deliver"), "Nộp gì", 500, required=False).split()),
             "write": " ".join(text(body.get("write"), "Ghi vào", 300, required=False).split()),
@@ -546,6 +620,9 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     global PORT
+    if "--sync-agents" in sys.argv:  # run-team.sh sync gọi trước khi nạp role vào .claude/
+        sync_agents()
+        return
     for port in range(PORT, PORT + 12):
         try:
             server = ThreadingHTTPServer(("127.0.0.1", port), Handler)

@@ -13,22 +13,24 @@ The order is the text after the command, or the message the manager types in the
 Confirm the order in one sentence. Read `data/` only if the order names it, then say in two short sentences how the work is split. Decide the split yourself: the manager does not decide it and is not asked.
 
 ## 2. Build the team
-Create an agent team with three teammates. Each teammate's name and agent type is its role name: `researcher`, `writer`, `reviewer`. Tasks, in this order:
-1. `[REPORT] researcher`: research the order on the web (search, then read the pages that matter), use `data/` only if the order names it, write `results/researcher.md`.
-2. `[REPORT] writer`: once the researcher is done, write `results/summary.md` from the researcher's report.
-3. `Review`: to `reviewer`, once both files exist. The reviewer checks both and tells you which pass.
+Create an agent team with three teammates. Each teammate's name and agent type is its role name: `researcher`, `writer`, `reviewer`. Create the whole chain now, so the teammates can pass the work along by themselves. Tasks:
+1. `[REPORT] researcher`: research the order on the web (search, then read the pages that matter), use `data/` only if the order names it, write `results/researcher.md`. When done, hand it to `writer`.
+2. `[REPORT] writer`: receive the researcher's report and check that every finding has a source. A problem goes back to the researcher. Then write `results/summary.md` and hand both files to `reviewer`.
+3. `Review`: `reviewer` checks both files. Each problem goes back to the teammate who made that file, and the reviewer checks again, until both are good. Then the reviewer reports to the lead.
+
+Roles listed in `custom/team.md` (added by the user or by `/make-team`) change this: build the chain from those roles instead. Order them by the work each one does (read each role's description and `when`), create one `[REPORT] <role>` task per role, and make the last role the one that reports to the lead. A team with a single role: that role reports to the lead directly.
+
+In the first message to each teammate, say who it receives work from, who it hands work to, and who it sends problems back to. The relay rules are in CLAUDE.md, section "How we work together".
 
 The quality gate runs by itself when a teammate finishes a task. Never run it by hand.
 
 ## 3. Coordinate
-While teammates work, end your turn and the messages come to you. Tell the user in one sentence whenever someone finishes or gets work returned. Nothing new: do not repeat that you are waiting.
+Once the chain is built, step back. Do not pass work between teammates, do not review their files, and do not tell the user about each step: the teammates talk to each other. Act only when:
+- a teammate sends `[KẸT]`: decide (change who does the piece, or narrow the order), tell the teammates concerned, and tell the user in one sentence;
+- a teammate is silent while the others have finished: tell the user it may be waiting for a permission in the terminal;
+- a tool fails or a file is missing and the teammates cannot settle it: retry once, or give the piece to another teammate. Say what you did.
 
-A teammate is silent while the others have finished? Tell the user it may be waiting for a permission in the terminal.
-
-When something fails, the team fixes it without asking the user:
-- The quality gate returns a report: the teammate fixes the named problems and sends the file again. You tell the user one sentence, not a question.
-- A teammate gets stuck, a tool fails, or a file is missing: retry once, or give the piece to another teammate. Say what you did.
-- Do not ask the user whether to continue, which teammate to use or how to fix a problem. Decide, then report.
+Do not ask the user whether to continue, which teammate to use or how to fix a problem. Decide, then report.
 
 ## 4. Conclude
-Give the user: the conclusion in three sentences, which files passed the review, the path of `results/summary.md`, and any report the quality gate let through after its returns, with what it still lacks. End with the result, not a question.
+Wait for the report of the last teammate (the reviewer). Then give the user: the conclusion in three sentences, which files passed the review, the path of `results/summary.md`, how many times work was sent back and by whom, and any report the quality gate let through after its returns, with what it still lacks. End with the result, not a question.

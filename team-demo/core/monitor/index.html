@@ -299,7 +299,7 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
       <div><label class="f">Vai trò <small>một câu</small></label><input type="text" id="rDesc" placeholder="Market researcher. Finds who the rivals are and what they offer."></div></div>
       <label class="f">Lead giao việc cho thành viên này khi nào?</label><input type="text" id="rWhen" placeholder="Khi cần so sánh với đối thủ">
       <label class="f">Mindset <small>cách nghĩ khi làm việc</small></label><textarea id="rMind" style="min-height:4rem" placeholder="Numbers about rivals are only worth what their source is worth."></textarea>
-      <label class="f">Teamwork <small>mỗi dòng một việc: gặp tình huống nào thì nhắn ai</small></label><textarea id="rTeam" style="min-height:4.5rem" placeholder="Found a page that beats ours? Message the writer at once with the link.&#10;Rival keeps coming back? Tell the reviewer the name."></textarea>
+      <label class="f">Teamwork <small>mỗi dòng một việc: nhận việc từ ai, bàn giao cho ai, lỗi trả về cho ai</small></label><textarea id="rTeam" style="min-height:4.5rem" placeholder="Found a page that beats ours? Message the writer at once with the link.&#10;Rival keeps coming back? Tell the reviewer the name."></textarea>
       <label class="f">Never <small>điều không được làm</small></label><input type="text" id="rNever" placeholder="promise a result, quote a number without its source">
       <label class="f">Deliver <small>file nộp và định dạng</small></label><input type="text" id="rDeliver" placeholder="`results/market-researcher.md`, a table with the source of each row.">
       <label class="f">Được ghi vào <small>thư mục hoặc file, cách nhau bằng dấu phẩy; <code>&lt;task-id&gt;</code> khớp một tên thư mục; bỏ trống = chỉ results/</small></label><input type="text" id="rWrite" placeholder="src/, tests/, docs/tasks/<task-id>/dev.md">
@@ -425,6 +425,7 @@ function paint(){
 
 /* ---------- hội thoại ---------- */
 function tagOf(e){const x=e.text,a=e.actor,b=e.to;
+  const m=/^\s*\[(BÀN GIAO|TRẢ LẠI|ĐẠT|KẸT)\]/i.exec(x);if(m)return{'BÀN GIAO':['Bàn giao'],'TRẢ LẠI':['Trả lại','back'],'ĐẠT':['Đạt','pass'],'KẸT':['Kẹt','back']}[m[1].toUpperCase()];
   if(a==='human')return['Giao việc'];
   if(a==='reviewer'){if(/chưa đạt|không đạt|trả lại|cần sửa|sửa lại|NOT YET|CHƯA/i.test(x))return['Trả lại','back'];if(/PASS|đạt yêu cầu|đã đạt|ĐẠT/.test(x))return['Đạt','pass']}
   if(a==='lead')return b==='human'?['Báo cáo']:['Giao việc'];
@@ -452,7 +453,7 @@ function feed(){
     html+=`<li class="msg${e.actor==='human'?' me':''}${same?' same':''}" style="--c:${c.color}">${head(e.actor,'ava')}<div class="meta"><b>${esc(c.name)}</b><span class="to" style="--t:${o.color}">→ ${head(e.to)}${esc(nm(e.to))}</span><span class="tag ${kind||''}">${label}</span>${e.read!==undefined?`<span class="seen">${e.read?'Đã đọc':'Đã gửi'}</span>`:''}<time>${time(e.t)}</time></div><div class="text${opened.has(k)?' open':''}" data-k="${esc(k)}"><p>${esc(e.text)}</p>${e.detail?`<details><summary class="seen">Nội dung giao việc</summary><p style="white-space:pre-line;display:block">${esc(e.detail)}</p></details>`:''}<button class="more" type="button" hidden>Xem tiếp</button></div></li>`}
   f.innerHTML=html;
   f.querySelectorAll('.text').forEach(box=>{const p=box.querySelector('p'),b=box.querySelector('.more');if(box.classList.contains('open')||p.scrollHeight>p.clientHeight+4){b.hidden=false;b.textContent=box.classList.contains('open')?'Thu gọn':'Xem tiếp'}});
-  put($('#horenso'),msgs.length?`Giao việc ${n['Giao việc']||0}  Báo cáo ${n['Báo cáo']||0}`:'');
+  put($('#horenso'),msgs.length?`Giao việc ${n['Giao việc']||0}  Bàn giao ${n['Bàn giao']||0}  Trả lại ${n['Trả lại']||0}  Báo cáo ${n['Báo cáo']||0}`:'');
   if(fresh||near)f.scrollTop=f.scrollHeight}
 $('#feed').onclick=e=>{const b=e.target.closest('.more');if(!b)return;const box=b.parentElement,k=box.dataset.k;
   if(box.classList.toggle('open'))opened.add(k);else opened.delete(k);b.textContent=box.classList.contains('open')?'Thu gọn':'Xem tiếp'};
@@ -540,7 +541,8 @@ function renderSet(){
   checks('#rTools',S.tools,picked('#rTools'));checks('#rMcp',S.mcp.map(m=>m.name),picked('#rMcp'));checks('#rSkills',S.allSkills,picked('#rSkills'))}
 const head_=n=>head(n);
 const fillSkill=s=>{$('#sName').value=s?s.name:'';$('#sDesc').value=s?s.description:'';$('#sBody').value=s?s.body:''};
-const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):'';$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';$('#rWrite').value=r?(r.write||''):'';$('#rBash').value=r?(r.bash||[]).join('\n'):'';$('#rCheck').value=r?(r.check||[]).join('\n'):'';
+const DEF_TEAM="Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.";
+const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):DEF_TEAM;$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';$('#rWrite').value=r?(r.write||''):'';$('#rBash').value=r?(r.bash||[]).join('\n'):'';$('#rCheck').value=r?(r.check||[]).join('\n'):'';
   checks('#rTools',S.tools,r?r.tools:[]);checks('#rMcp',S.mcp.map(m=>m.name),r?(r.mcp||[]):[]);checks('#rSkills',S.allSkills,r?r.skills:[])};
 $('#addSkill').onclick=()=>{fillSkill(null);show('skillForm')};
 $('#addRole').onclick=()=>{fillRole(null);show('roleForm')};

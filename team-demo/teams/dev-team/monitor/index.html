@@ -208,6 +208,26 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
 .picks .check:has(input:checked){background:linear-gradient(180deg,#F0F5FF,#E3ECFF);box-shadow:0 2px 8px #2457e626}
 .picks .check:has(input:checked)::after{content:"✓";margin-left:auto;color:var(--blue);font-weight:700}
 @media(max-width:700px){#setup>header{grid-template-areas:'ic t' 'p p' 'x x'}.sec-head{padding:.9rem 1rem .2rem}}
+
+/* nhập từ file */
+.drop{display:grid;justify-items:center;gap:.15rem;padding:1.6rem 1rem;border:2px dashed #B7C8F2;border-radius:18px;background:linear-gradient(180deg,#F7F9FF,#EEF3FF);cursor:pointer;text-align:center;transition:border-color .15s,background .15s,transform .15s}
+.drop:hover,.drop:focus-visible,.drop.over{border-color:var(--blue);background:#E6EEFF}.drop.over{transform:scale(1.01)}
+.drop i{font-style:normal;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:linear-gradient(135deg,#3F66E0,#6F90EE);color:#fff;font-size:1.4rem;margin-bottom:.4rem;box-shadow:0 6px 16px #2457e64d}
+.drop b{font-size:1.02rem;overflow-wrap:anywhere}.drop span{font-size:.86rem;color:var(--soft)}
+.imp-h{margin:1.2rem 0 .4rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--soft)}.imp-h span{background:#EEF1F6;border-radius:99px;padding:0 .5rem;margin-left:.3rem}
+.imp-row{display:flex;gap:.7rem;align-items:flex-start;padding:.65rem .8rem;margin:.35rem 0;border:1px solid var(--line);border-radius:14px;background:var(--white);cursor:pointer;transition:border-color .15s,background .15s}
+.imp-row:hover{border-color:#9FB4EE}.imp-row:has(input:checked){background:#F4F8FF;border-color:#9FB4EE}.imp-row.error{background:#FFF7FA;border-color:#F0CBDA;cursor:not-allowed}
+.imp-row input{margin-top:.3rem;accent-color:#3F66E0;width:1.05rem;height:1.05rem;flex:none}
+.imp-main{display:flex;flex-direction:column;gap:.15rem;min-width:0}.imp-main b{font-weight:600;overflow-wrap:anywhere}
+.imp-main .d{font-size:.88rem;color:var(--soft)}.imp-main code{font-size:.82rem;background:var(--paper);border-radius:8px;padding:.15rem .5rem;overflow-wrap:anywhere;color:#27344F}
+.imp-main .e{font-size:.86rem;color:#9B1F5A}.imp-main .w{font-size:.84rem;color:#8A5A00}.imp-main .w::before{content:"⚠ "}
+.imp-main .t{display:flex;align-items:center;flex-wrap:wrap}.st{font-style:normal;font-size:.72rem;font-weight:600;border-radius:99px;padding:.02rem .55rem;margin-left:.5rem;vertical-align:middle}
+.st.new{background:#DDF3EA;color:#0A6450}.st.overwrite{background:#FFEFD2;color:#8A5A00}.st.error{background:#FBE3EC;color:#9B1F5A}
+.imp-warn{background:#FFF4DE;border:1px solid #F5D9A0;border-radius:12px;padding:.5rem .8rem;font-size:.86rem;color:#6B4A00;margin:.3rem 0}
+.imp-prob{margin:.8rem 0 0;padding:.5rem .8rem .5rem 1.6rem;background:#F4F6FA;border-radius:12px;font-size:.86rem;color:var(--soft)}
+.fmt{margin-top:1.1rem}.fmt summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:.92rem}.fmt pre{font-size:.8rem;margin:.5rem 0}
+#addImport i{background:linear-gradient(135deg,#DDF3EA,#C4EBDA);color:#0A6450}
+#addImport:hover{border-color:#8FD1B6;box-shadow:0 12px 28px -8px #0a645040}#addImport:hover::after{background:#0A6450}
 </style></head><body>
 <header class="bar"><h1><b>TEAM</b>Demo agent team</h1>
 <ol id="steps" aria-label="Tiến độ"><li><i></i>Giao việc</li><li><i></i>Nghiên cứu</li><li><i></i>Viết báo cáo</li><li><i></i>Kiểm tra</li><li><i></i>Hoàn tất</li></ol>
@@ -227,7 +247,7 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
 <dialog id="setup" aria-labelledby="setupT"><header><h2 id="setupT">Cài đặt team</h2><p>Chọn skill, công cụ, MCP cho từng thành viên, và thêm skill, thành viên mới.</p><div class="tools"><button class="btn main" data-close>Đóng</button></div></header>
 <div class="sheet" tabindex="-1">
   <section class="sec"><div class="sec-head"><h3>Phân quyền theo thành viên</h3><span>Bật/tắt skill, công cụ, MCP. Bấm vào tên thành viên để xem và sửa chi tiết.</span></div><div id="matrix"></div></section>
-<section class="adds"><h3>Thêm vào team</h3><div class="add-grid"><button class="add-card" id="addSkill"><i>✦</i><b>Skill</b><span>Cách làm một việc</span></button><button class="add-card" id="addRole"><i>☺</i><b>Thành viên</b><span>Teammate mới</span></button></div></section>
+<section class="adds"><h3>Thêm vào team</h3><div class="add-grid"><button class="add-card" id="addSkill"><i>✦</i><b>Skill</b><span>Cách làm một việc</span></button><button class="add-card" id="addRole"><i>☺</i><b>Thành viên</b><span>Teammate mới</span></button><button class="add-card" id="addImport"><i>⇪</i><b>Nhập từ file</b><span>Zip hoặc md có skill, thành viên, MCP</span></button></div></section>
 <dialog class="form" id="ruleForm"><div class="in"><h3>Thêm rule</h3><p class="note">Mỗi dòng một rule, áp dụng cho cả team. Không thay được rule an toàn mặc định.</p><textarea id="rules" style="min-height:8rem" placeholder="- Câu trả lời mở đầu bằng một dòng TL;DR.&#10;- Mọi con số phải có nguồn."></textarea>
       <p><button class="btn main" id="saveRules">Lưu rule</button> <button class="btn" data-cancel="ruleForm">Hủy</button></p></div></dialog><dialog class="form" id="skillForm"><div class="in"><h3>Thêm skill</h3><p class="note">Skill mặc định (chỉ đọc): <span id="defSkills"></span></p>
       <div class="row"><div><label class="f">Tên skill <small>chữ thường, số, gạch ngang</small></label><input type="text" id="sName" placeholder="improve-page"></div>
@@ -242,7 +262,40 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
       <label class="f">Never <small>điều không được làm</small></label><input type="text" id="rNever" placeholder="promise a result, quote a number without its source">
       <label class="f">Deliver <small>file nộp và định dạng</small></label><input type="text" id="rDeliver" placeholder="`results/market-researcher.md`, a table with the source of each row.">
       <label class="f">Công cụ</label><div class="picks" id="rTools"></div><label class="f">MCP server</label><div class="picks" id="rMcp"></div><label class="f">Skill</label><div class="picks" id="rSkills"></div>
-      <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="memberInfo"><div class="in" id="memBody"></div></dialog><dialog class="form" id="mcpForm"><div class="in"><h3>Thêm MCP server</h3><p class="note">Lệnh thêm ở đây chạy trên máy này khi team khởi động, nên chỉ thêm server bạn tin.</p><p class="have">Đã thêm</p><ul class="l" id="mcpList"></ul>
+      <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="importForm"><div class="in"><h3>Nhập từ file</h3>
+<p class="note">Chọn file <b>.zip</b> hoặc <b>.md</b> chứa skill, thành viên, MCP. Bạn xem trước và chọn mục cần nhập, rồi bấm Nhập là có dữ liệu ngay.</p>
+<label class="drop" id="drop" tabindex="0"><input type="file" id="impFile" accept=".zip,.md,.markdown" hidden><i>⇪</i><b id="dropT">Kéo file vào đây</b><span id="dropS">hoặc bấm để chọn file · .zip, .md · tối đa 5 MB</span></label>
+<div id="impList"></div>
+<details class="fmt"><summary>File cần viết thế nào?</summary>
+<p class="note"><b>File .md đơn</b>, đầu file có <code>type</code>:</p>
+<pre>---
+type: skill
+name: seo-audit
+description: Audit a page for SEO. Use when asked to review a page.
+---
+# Các bước
+1. Kiểm tiêu đề và H1.</pre>
+<pre>---
+type: teammate
+name: seo-analyst
+description: SEO analyst. Reviews pages.
+tools: Read, Grep, WebFetch
+skills: seo-audit
+---
+## Lead giao việc khi
+cần rà soát trang
+## Mindset
+Evidence before opinion.
+## Never
+invent a ranking</pre>
+<pre>---
+type: mcp
+name: fetch
+command: uvx
+args: mcp-server-fetch
+---</pre>
+<p class="note"><b>File .zip</b> gộp nhiều mục: <code>skills/&lt;tên&gt;/SKILL.md</code>, <code>agents/&lt;tên&gt;.md</code> (khuôn như trên), <code>mcp.json</code> (dạng <code>{"mcpServers": {...}}</code>).</p></details>
+<p><button class="btn main" id="impGo" disabled>Nhập</button> <button class="btn" data-cancel="importForm">Hủy</button></p></div></dialog><dialog class="form" id="memberInfo"><div class="in" id="memBody"></div></dialog><dialog class="form" id="mcpForm"><div class="in"><h3>Thêm MCP server</h3><p class="note">Lệnh thêm ở đây chạy trên máy này khi team khởi động, nên chỉ thêm server bạn tin.</p><p class="have">Đã thêm</p><ul class="l" id="mcpList"></ul>
       <div class="row"><div><label class="f">Tên</label><input type="text" id="mName" placeholder="playwright"></div><div><label class="f">Lệnh chạy <small>ví dụ npx</small></label><input type="text" id="mCmd" placeholder="npx"></div></div>
       <label class="f">Tham số <small>ví dụ -y @playwright/mcp@latest</small></label><input type="text" id="mArgs" placeholder="-y @playwright/mcp@latest">
       <p><button class="btn main" id="saveMcp">Lưu MCP</button> <button class="btn" data-cancel="mcpForm">Hủy</button></p></div></dialog>
@@ -475,6 +528,48 @@ function memberInfo(name){
     act('/api/role',b,'Đã lưu thành viên '+name+'.','memberInfo')};
   const d=$('#memberInfo');if(!d.open)d.showModal();d.scrollTop=0}
 $('#matrix').addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(b)memberInfo(b.dataset.mem)});
+
+/* Nhập từ file: gửi file lên đọc thử (chưa ghi), người dùng chọn mục, rồi mới ghi. */
+let IMP=null;
+const IMP_KIND=[['role','Thành viên'],['skill','Skill'],['mcp','MCP server']],IMP_ST={new:'Mới',overwrite:'Ghi đè',error:'Lỗi'};
+function impRender(){
+  const L=$('#impList');
+  if(!IMP){L.innerHTML='';$('#impGo').disabled=true;$('#impGo').textContent='Nhập';return}
+  let h='';
+  if(IMP.problems.length)h+='<ul class="imp-prob">'+IMP.problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>';
+  for(const [k,t] of IMP_KIND){const rows=IMP.items.filter(i=>i.kind===k);if(!rows.length)continue;
+    h+='<h4 class="imp-h">'+t+' <span>'+rows.length+'</span></h4>';
+    if(k==='mcp')h+='<p class="imp-warn">MCP chạy lệnh trên máy này khi team khởi động. Chỉ nhập khi bạn tin nguồn của file. Mặc định chưa chọn.</p>';
+    h+=rows.map(i=>'<label class="imp-row '+i.status+'"><input type="checkbox" data-k="'+esc(i.key)+'"'+(i.status==='error'||k==='mcp'?'':' checked')+(i.status==='error'?' disabled':'')+'>'
+      +'<span class="imp-main"><span class="t"><b>'+esc(i.name)+'</b><em class="st '+i.status+'">'+IMP_ST[i.status]+'</em></span>'
+      +(i.desc?'<span class="d">'+esc(i.desc)+'</span>':'')+(i.detail?'<code>'+esc(i.detail)+'</code>':'')
+      +(i.error?'<span class="e">'+esc(i.error)+'</span>':'')+i.warn.map(w=>'<span class="w">'+esc(w)+'</span>').join('')+'</span></label>').join('')}
+  L.innerHTML=h;impCount()}
+function impCount(){const n=document.querySelectorAll('#impList input[data-k]:checked').length;$('#impGo').disabled=!n;$('#impGo').textContent=n?'Nhập '+n+' mục':'Nhập'}
+function impRead(f){
+  if(!f)return;
+  if(f.size>5e6){say('File quá lớn (tối đa 5 MB)',true);return}
+  const r=new FileReader();
+  r.onload=async()=>{const data=String(r.result).split(',')[1]||'';
+    try{const j=await api('/api/import/preview',{name:f.name,data});IMP={name:f.name,data,items:j.items,problems:j.problems};$('#dropT').textContent=f.name;$('#dropS').textContent='Bấm để chọn file khác'}
+    catch(e){IMP=null;say(e.message,true)}
+    impRender()};
+  r.readAsDataURL(f)}
+$('#addImport').onclick=()=>{IMP=null;$('#impFile').value='';$('#dropT').textContent='Kéo file vào đây';$('#dropS').textContent='hoặc bấm để chọn file · .zip, .md · tối đa 5 MB';impRender();show('importForm')};
+$('#drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#impFile').click()}});
+$('#impFile').addEventListener('change',e=>impRead(e.target.files[0]));
+for(const ev of['dragenter','dragover'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('over')});
+for(const ev of['dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('over')});
+$('#drop').addEventListener('drop',e=>impRead(e.dataTransfer.files[0]));
+$('#impList').addEventListener('change',impCount);
+$('#impGo').onclick=async()=>{
+  const pick=[...document.querySelectorAll('#impList input[data-k]:checked')].map(x=>x.dataset.k);
+  $('#impGo').disabled=true;
+  try{const j=await api('/api/import/apply',{name:IMP.name,data:IMP.data,pick});
+    const bad=j.errors.map(x=>x.key+': '+x.error).join('\n');
+    say('Đã nhập '+j.done.length+' mục.'+(bad?'\nLỗi:\n'+bad:(j.applied?'\n'+j.applied:'')),!!bad&&!j.done.length);
+    $('#importForm').close();await loadSet()}
+  catch(e){say(e.message,true);impCount()}};
 
 refresh();
 </script></body></html>

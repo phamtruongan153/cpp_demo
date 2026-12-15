@@ -7,7 +7,7 @@
 Mọi thứ user chỉnh ghi vào custom/; không file mặc định nào trong .claude/ bị sửa.
 Chỉ nghe ở 127.0.0.1, không gửi gì ra ngoài.
 """
-import json, re, secrets, shlex, shutil, subprocess, sys, webbrowser
+import base64, json, re, secrets, shlex, shutil, subprocess, sys, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "monitor"))
 import chat  # noqa: E402
 import events  # noqa: E402
+import importer  # noqa: E402
 
 CUSTOM = ROOT / "custom"
 SKILLS, AGENTS = CUSTOM / "skills", CUSTOM / "agents"
@@ -410,6 +411,79 @@ def read_result(name):
     return path.read_text(encoding="utf-8", errors="replace")[:100_000]
 
 
+# ---------- nhập từ file ----------
+
+MAX_UPLOAD = 8_000_000  # base64 của file tối đa 5 MB
+
+
+def read_upload(body):
+    name = str(body.get("name") or "")
+    try:
+        raw = base64.b64decode(str(body.get("data") or ""), validate=True)
+    except ValueError:
+        raise ValueError("File gửi lên bị lỗi, thử chọn lại") from None
+    return importer.parse(name, raw)
+
+
+def import_preview(body):
+    """Đọc file và cho xem sẽ nhập gì, mục nào mới, mục nào ghi đè, mục nào lỗi. Chưa ghi gì."""
+    data = read_upload(body)
+    d_skills, d_agents = defaults()
+    have_skills, have_roles, have_mcp = {s["name"] for s in custom_skills()}, {r["name"] for r in load_roles()}, set(servers())
+    can_skill = d_skills | have_skills | {s["name"] for s in data["skills"]}
+    can_mcp = have_mcp | {s["name"] for s in data["mcp"]}
+    rows = []
+
+    def row(kind, entry, taken, have, desc, detail="", warn=()):
+        error = ""
+        if not NAME.match(entry["name"]):
+            error = f"Tên '{entry['name']}' không hợp lệ (chữ thường không dấu, số, gạch ngang, 2 đến 31 ký tự)"
+        elif entry["name"] in taken:
+            error = f"Trùng tên {('skill' if kind == 'skill' else 'role')} mặc định, không ghi đè được"
+        elif not desc and kind != "mcp":
+            error = "Thiếu mô tả (description)"
+        rows.append({"key": f"{kind}:{entry['name']}", "kind": kind, "name": entry["name"], "desc": desc, "detail": detail,
+                     "status": "error" if error else ("overwrite" if entry["name"] in have else "new"), "error": error, "warn": list(warn)})
+
+    for m in data["mcp"]:
+        row("mcp", m, set(), have_mcp, "", " ".join([m["command"], *m["args"]]))
+    for s in data["skills"]:
+        row("skill", s, d_skills, have_skills, s["description"], f"{len(s['body'])} ký tự hướng dẫn")
+    for r in data["roles"]:
+        warn = [f"skill '{x}' chưa có, sẽ bỏ qua" for x in r.get("skills", []) if x not in can_skill]
+        warn += [f"MCP '{x}' chưa có, sẽ bỏ qua" for x in r.get("mcp", []) if x not in can_mcp]
+        warn += [f"công cụ '{x}' không biết, sẽ bỏ qua" for x in r.get("tools", []) if x not in TOOLS]
+        row("role", r, d_agents, have_roles, r.get("description", ""), "", warn)
+    return {"items": rows, "problems": data["problems"]}
+
+
+def import_apply(body):
+    """Nhập các mục được chọn rồi đặt vào lớp project. Thứ tự MCP, skill, thành viên để thành viên tham chiếu được hai loại kia."""
+    data = read_upload(body)
+    picked = set(body.get("pick") or [])
+    done, errors = [], []
+
+    def run(key, fn, arg):
+        if key not in picked:
+            return
+        try:
+            fn(arg)
+            done.append(key)
+        except ValueError as problem:
+            errors.append({"key": key, "error": str(problem)})
+
+    for m in data["mcp"]:
+        run(f"mcp:{m['name']}", save_mcp, {"name": m["name"], "command": m["command"], "args": shlex.join(m["args"])})
+    for s in data["skills"]:
+        run(f"skill:{s['name']}", save_skill, s)
+    for r in data["roles"]:
+        run(f"role:{r['name']}", save_role, r)
+    return {"ok": True, "done": done, "errors": errors, "applied": apply_layer() if done else ""}
+
+
+IMPORTS = {"/api/import/preview": import_preview, "/api/import/apply": import_apply}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -451,6 +525,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.local() or self.headers.get("X-Token") != TOKEN:
             return self.send(403, {"error": "Không có quyền"})
+        if self.path in IMPORTS:
+            size = int(self.headers.get("Content-Length") or 0)
+            if size > MAX_UPLOAD:
+                return self.send(413, {"error": "File quá lớn (tối đa 5 MB)"})
+            try:
+                return self.send(200, IMPORTS[self.path](json.loads(self.rfile.read(size) or b"{}")))
+            except ValueError as problem:
+                return self.send(400, {"error": str(problem)})
         action = ACTIONS.get(self.path)
         size = int(self.headers.get("Content-Length") or 0)
         if not action or size > 100_000:

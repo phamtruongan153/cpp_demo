@@ -1,5 +1,20 @@
 {
- "off": {},
+ "off": {
+  "designer": [
+   "skill:design-flow",
+   "skill:design-handoff",
+   "skill:design-system-check",
+   "tool:Edit",
+   "tool:Glob",
+   "tool:Grep",
+   "tool:Read",
+   "tool:Write"
+  ],
+  "ba": [
+   "skill:review-requirements",
+   "skill:write-requirements"
+  ]
+ },
  "on": {
   "devops": [
    "tool:SendMessage"
@@ -15,6 +30,20 @@
   ],
   "senior-developer": [
    "skill:write-unit-test"
+  ],
+  "designer": [
+   "mcp:fetch",
+   "skill:ask-for-help",
+   "skill:deploy-checklist",
+   "skill:plan-test",
+   "skill:report-bug",
+   "skill:review-requirements"
+  ],
+  "ba": [
+   "mcp:fetch",
+   "skill:design-handoff",
+   "skill:fix-bug",
+   "skill:report-bug"
   ]
  }
 }

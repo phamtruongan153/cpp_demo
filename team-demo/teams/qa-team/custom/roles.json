@@ -20,7 +20,16 @@
   "mcp": [],
   "skills": [
    "write-automated-test"
-  ]
+  ],
+  "bash": [
+   "pytest",
+   "python3 -m pytest",
+   "npm test",
+   "git status",
+   "git diff",
+   "git log"
+  ],
+  "check": []
  },
  {
   "name": "bug-triager",
@@ -43,7 +52,9 @@
   "skills": [
    "report-bug",
    "verify-fix"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "release-reporter",
@@ -65,7 +76,9 @@
   "mcp": [],
   "skills": [
    "release-check"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "test",
@@ -85,7 +98,9 @@
   "mcp": [
    "fetch"
   ],
-  "skills": []
+  "skills": [],
+  "bash": [],
+  "check": []
  },
  {
   "name": "test-analyst",
@@ -109,7 +124,9 @@
    "review-test-basis",
    "plan-test",
    "write-test-cases"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "test-executor",
@@ -133,6 +150,15 @@
   "skills": [
    "explore-test",
    "verify-fix"
-  ]
+  ],
+  "bash": [
+   "pytest",
+   "python3 -m pytest",
+   "npm test",
+   "git status",
+   "git diff",
+   "git log"
+  ],
+  "check": []
  }
 ]

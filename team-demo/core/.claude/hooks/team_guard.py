@@ -16,7 +16,7 @@ import json, os, re, shlex, sys
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
-TOOLS = {"Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"}
+TOOLS = {"Read", "Grep", "Glob", "Write", "Edit", "Bash", "WebSearch", "WebFetch"}
 WRITERS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 DEFAULT_WRITE = "results/"
 # Không kiểm được lệnh con, thay thế lệnh, chuyển hướng ghi file: chặn. `2>&1` là ngoại lệ vô hại.

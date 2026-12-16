@@ -19,13 +19,6 @@
    "shirt": "p3",
    "acc": "none"
   },
-  "persona": {
-   "voice": "formal",
-   "traits": [
-    "thoughtful"
-   ],
-   "strict": 5,
-   "brief": 5
-  }
+  "persona": {}
  }
 }

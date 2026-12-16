@@ -270,6 +270,47 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
 .team{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.6rem .8rem;margin-top:clamp(2.4rem,7vh,4.5rem);padding-bottom:1.2rem}
 .bubble .doing{width:max-content;max-width:calc(100% + 1.6rem);-webkit-line-clamp:3}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent,#2563eb);font:inherit;text-decoration:underline;cursor:pointer}
+
+/* Tính cách thành viên */
+.pbox{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.2rem 0 .8rem;padding:.55rem .8rem;border:1px solid #E6EBF3;border-radius:14px;background:#F7F9FD}
+.actor[data-edit]{cursor:pointer}
+.ctabs{display:inline-flex;gap:.2rem;margin-left:auto;padding:.2rem;border-radius:99px;background:#E9EEF8;font-size:.9rem}.ctabs button{border:0;background:none;padding:.3rem .9rem;border-radius:99px;font:inherit;color:var(--soft);cursor:pointer}.ctabs button.on{background:var(--white);color:var(--blue);font-weight:650;box-shadow:0 1px 3px #17233d26}
+.pbox .sum{flex:1;min-width:10rem;color:var(--soft);font-size:.92rem}
+.pcards,.pchips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.3rem 0 .9rem}
+.pcard,.pchip{padding:.4rem .95rem;border:1px solid var(--line);border-radius:99px;background:var(--white);cursor:pointer;font-weight:500;transition:transform .1s,border-color .15s,background .15s,box-shadow .15s}
+.pcard:hover,.pchip:hover{transform:translateY(-1px);border-color:var(--blue)}
+.pcard.on,.pchip.on{background:var(--blue);border-color:var(--blue);color:var(--white);box-shadow:0 4px 12px #2457e640}
+.pslide{display:grid;grid-template-columns:11rem 5rem 1fr 6rem;align-items:center;gap:.5rem;margin:.2rem 0}
+.pslide small{color:var(--faint)}.pslide small:last-child{text-align:right}
+.pslide input[type=range]{width:100%;accent-color:var(--blue)}
+.pstage{display:flex;align-items:center;gap:1rem;margin:.4rem 0 1rem;padding:1rem;border-radius:16px;background:linear-gradient(#EEF3FF,#F8FAFF);border:1px solid #E1E8F7}
+.pavatar{flex:none;width:3.6rem;height:3.6rem;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;background:var(--white);box-shadow:0 2px 8px #17233d1f}
+.pbubble{position:relative;flex:1;padding:.7rem 1rem;border-radius:14px;background:var(--white);box-shadow:0 2px 8px #17233d14;font-size:.95rem}
+.pbubble:before{content:"";position:absolute;left:-.45rem;top:1.2rem;width:.9rem;height:.9rem;background:var(--white);transform:rotate(45deg);box-shadow:-2px 2px 4px #17233d0d}
+.pbubble small{display:block;margin-top:.35rem;color:var(--faint)}
+@media(max-width:640px){.pslide{grid-template-columns:1fr}.pslide small:last-child{text-align:left}}
+
+.pavatar{overflow:hidden}.pavatar svg{width:100%;height:100%}
+.pavatar.big{width:5.6rem;height:5.6rem;border-radius:20px;background:linear-gradient(#EAF0FF,#F8FAFF)}
+.mini{flex:none;width:2.6rem;height:2.6rem;border-radius:12px;overflow:hidden;background:#EEF3FF;border:1px solid #E1E8F7}.mini svg{width:100%;height:100%}
+.lookrow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.25rem 0}.lookrow>b{flex:none;width:5.2rem;font-weight:500;color:var(--soft);font-size:.9rem}
+.sw{width:1.6rem;height:1.6rem;border-radius:50%;border:2px solid var(--white);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;transition:transform .1s}
+.sw:hover{transform:scale(1.12)}.sw.on{box-shadow:0 0 0 3px var(--blue)}
+.pcard.sm,.pchip.sm{padding:.25rem .7rem;font-size:.88rem}
+#personaForm .pstage{position:sticky;top:3.9rem;z-index:2;box-shadow:0 6px 14px -8px #17233d40}
+
+/* Màn hình Ngoại hình: ảnh lớn bên trái, điều khiển bên phải */
+dialog#lookForm{width:min(60rem,calc(100vw - 2rem))}
+.lkgrid{display:grid;grid-template-columns:minmax(15rem,20rem) 1fr;gap:1.6rem;align-items:start;margin-top:.4rem}
+.lkside{position:sticky;top:4.2rem}
+.lkview{--c:#33456F;position:relative;display:flex;flex-direction:column;align-items:center;padding:1.2rem 1rem .9rem;border-radius:20px;background:radial-gradient(ellipse at 50% 92%,#DCE5F7 0 38%,#0000 39%),linear-gradient(#F4F8FF,#E8EFFC);border:1px solid #DDE6F6;min-height:20rem;overflow:hidden}
+.lkview svg.art{width:100%;max-width:15rem;height:auto;transition:filter .3s}
+.lkview b{margin-top:.5rem;font-weight:600}
+.lkview.busy svg.art{animation:work .55s ease-in-out infinite alternate}.lkview.think svg.art{animation:ponder 2.2s ease-in-out infinite}
+.lkview.rest svg.art{filter:grayscale(.75) opacity(.75)}
+.lkview.rest::after{content:"z z z";position:absolute;right:22%;top:12%;font:700 1rem/1 Georgia,serif;letter-spacing:.15em;color:#8A94A8;animation:zzz 2.4s ease-in-out infinite}
+.lkstates{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0 .4rem;justify-content:center}
+@media(max-width:760px){.lkgrid{grid-template-columns:1fr}.lkside{position:static}}
 </style></head><body>
 <header class="bar"><h1><b>TEAM</b>Demo agent team</h1>
 <ol id="steps" aria-label="Tiến độ"><li><i></i>Giao việc</li><li><i></i>Nghiên cứu</li><li><i></i>Viết báo cáo</li><li><i></i>Kiểm tra</li><li><i></i>Hoàn tất</li></ol>
@@ -300,6 +341,7 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
       <div><label class="f">Vai trò <small>một câu</small></label><input type="text" id="rDesc" placeholder="Market researcher. Finds who the rivals are and what they offer."></div></div>
       <label class="f">Lead giao việc cho thành viên này khi nào?</label><input type="text" id="rWhen" placeholder="Khi cần so sánh với đối thủ">
       <label class="f">Mindset <small>cách nghĩ khi làm việc</small></label><textarea id="rMind" style="min-height:4rem" placeholder="Numbers about rivals are only worth what their source is worth."></textarea>
+      <label class="f">Nhân vật <small>ngoại hình, giọng nói, tính cách, mức khắt khe khi duyệt việc; bỏ trống = tự chọn ngoại hình, không đặt tính cách</small></label><div class="pbox"><span class="mini" id="rLookMini"></span><span class="sum" id="rPersonaSum"></span><button type="button" class="btn" id="rLookBtn">Ngoại hình…</button><button type="button" class="btn" id="rPersonaBtn">Tính cách…</button></div>
       <label class="f">Teamwork <small>mỗi dòng một việc: nhận việc từ ai, bàn giao cho ai, lỗi trả về cho ai</small></label><textarea id="rTeam" style="min-height:4.5rem" placeholder="Found a page that beats ours? Message the writer at once with the link.&#10;Rival keeps coming back? Tell the reviewer the name."></textarea>
       <label class="f">Never <small>điều không được làm</small></label><input type="text" id="rNever" placeholder="promise a result, quote a number without its source">
       <label class="f">Deliver <small>file nộp và định dạng</small></label><input type="text" id="rDeliver" placeholder="`results/market-researcher.md`, a table with the source of each row.">
@@ -307,7 +349,18 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
       <label class="f">Lệnh Bash được chạy <small>mỗi dòng phần đầu của một lệnh; bỏ trống = không chạy được lệnh nào. Cần bật công cụ Bash ở dưới</small></label><textarea id="rBash" style="min-height:3.5rem" placeholder="pytest&#10;python3 -m pytest&#10;git status"></textarea>
       <label class="f">Lệnh kiểm khi nghiệm thu <small>mỗi dòng một lệnh đơn, chạy trong thư mục team khi task hoàn thành; phải thoát mã 0 mới đạt, sai thì trả việc về (tối đa 2 lần rồi cho qua). Lệnh chạy trên máy này với quyền của bạn</small></label><textarea id="rCheck" style="min-height:3rem" placeholder="python3 -m pytest -q&#10;python3 -m py_compile src/calc.py"></textarea>
       <label class="f">Công cụ</label><div class="picks" id="rTools"></div><label class="f">MCP server</label><div class="picks" id="rMcp"></div><label class="f">Skill</label><div class="picks" id="rSkills"></div>
-      <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="importForm"><div class="in"><h3>Nhập từ file</h3>
+      <p><button class="btn main" id="saveRole">Lưu thành viên</button> <button class="btn" data-cancel="roleForm">Hủy</button></p></div></dialog><dialog class="form" id="personaForm"><div class="in"><h3>Tính cách</h3><div class="ctabs" hidden><button type="button" data-ct="look">Ngoại hình</button><button type="button" data-ct="persona">Tính cách</button></div>
+<p class="note">Tính cách chỉ đổi cách nói chuyện và mức khắt khe khi duyệt việc. Quy tắc, dấu bàn giao và định dạng báo cáo giữ nguyên. File kết quả vẫn viết chuẩn mực.</p>
+<div class="pstage"><div class="pavatar big" id="pAvatar"></div><div class="pbubble"><span id="pSay"></span><small id="pMeta"></small></div></div>
+<label class="f">Giọng nói</label><div class="pcards" id="pVoices"></div>
+<label class="f">Tính cách <small>chọn tối đa 3</small></label><div class="pchips" id="pTraits"></div>
+<div id="pSlides"></div>
+<label class="f">Câu cửa miệng <small>không bắt buộc, tối đa 80 ký tự</small></label><input type="text" id="pCatch" maxlength="80" placeholder="Để em check lại nha">
+<label class="f">Ghi chú thêm <small>không bắt buộc, viết tự do</small></label><textarea id="pText" style="min-height:3.5rem" maxlength="500" placeholder="Hay hỏi lại khi con số không có nguồn."></textarea>
+<p><button type="button" class="btn main" id="pDone">Xong</button> <button type="button" class="btn" id="pClear">Bỏ hết</button> <button type="button" class="btn" data-cancel="personaForm">Hủy</button></p></div></dialog><dialog class="form" id="lookForm"><div class="in"><h3>Ngoại hình nhân vật</h3><div class="ctabs" hidden><button type="button" data-ct="look">Ngoại hình</button><button type="button" data-ct="persona">Tính cách</button></div>
+<div class="lkgrid"><div class="lkside"><div class="lkview ready" id="lkView"></div><div class="lkstates" id="lkStates"></div><p class="note">Ảnh đổi ngay khi bạn chỉnh. Bấm các nút trạng thái để xem nhân vật lúc làm việc. Ngoại hình chỉ để hiển thị, không ảnh hưởng cách làm việc.</p></div>
+<div id="pLook"></div></div>
+<p><button type="button" class="btn main" id="lkDone">Xong</button> <button type="button" class="btn" data-cancel="lookForm">Hủy</button></p></div></dialog><dialog class="form" id="importForm"><div class="in"><h3>Nhập từ file</h3>
 <p class="note">Chọn file <b>.zip</b> hoặc <b>.md</b> chứa skill, thành viên, MCP. Bạn xem trước và chọn mục cần nhập, rồi bấm Nhập là có dữ liệu ngay.</p>
 <label class="drop" id="drop" tabindex="0"><input type="file" id="impFile" accept=".zip,.md,.markdown" hidden><i>⇪</i><b id="dropT">Kéo file vào đây</b><span id="dropS">hoặc bấm để chọn file · .zip, .md · tối đa 5 MB</span></label>
 <div id="impList"></div>
@@ -332,7 +385,9 @@ cần rà soát trang
 ## Mindset
 Evidence before opinion.
 ## Never
-invent a ranking</pre>
+invent a ranking
+## Tính cách
+Thẳng thắn, hay hỏi lại khi số liệu không có nguồn.</pre>
 <pre>---
 type: mcp
 name: fetch
@@ -360,19 +415,46 @@ let toast;function say(m,bad){const e=$('#msg');clearTimeout(toast);e.textConten
 
 /* ---------- nhân vật ---------- */
 const PRESET={
-  lead:{name:'Lead',tag:'team-lead',color:'#33456F'},
+  lead:{name:'Lead',tag:'team-lead',color:'#33456F',look:{skin:'s2',hair:'short',hairc:'c1',acc:'tie'}},
   human:{name:'Bạn',tag:'người giao việc',color:'#B84E0B'},
-  researcher:{name:'researcher',tag:'nghiên cứu',color:'#2457E6',icon:'M-14 -3a11 11 0 1 0 22 0a11 11 0 1 0 -22 0M6 6L15 15'},
-  writer:{name:'writer',tag:'viết báo cáo',color:'#3F7D20',icon:'M-14 14L-11 3L7 -15L15 -7L-3 11Z'},
-  reviewer:{name:'reviewer',tag:'kiểm tra',color:'#A62667',icon:'M-14 0L-4 10L15 -10'}};
+  researcher:{name:'researcher',tag:'nghiên cứu',color:'#2457E6',look:{skin:'s2',hair:'bun',hairc:'c2',acc:'glasses'},icon:'M-14 -3a11 11 0 1 0 22 0a11 11 0 1 0 -22 0M6 6L15 15'},
+  writer:{name:'writer',tag:'viết báo cáo',color:'#3F7D20',look:{skin:'s3',hair:'long',hairc:'c5',acc:'none'},icon:'M-14 14L-11 3L7 -15L15 -7L-3 11Z'},
+  reviewer:{name:'reviewer',tag:'kiểm tra',color:'#A62667',look:{skin:'s1',hair:'short',hairc:'c1',acc:'glasses'},icon:'M-14 0L-4 10L15 -10'}};
 const EXTRA=['#8C5A00','#0B7A6F','#6D3BC4','#00719C','#B84E0B','#7A3E9D'];
 const cast=n=>PRESET[n]||(PRESET[n]={name:n,tag:'thành viên thêm',color:EXTRA[Object.keys(PRESET).length%EXTRA.length],icon:'M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M-4 0h8M0 -4v8'});
 const face=c=>`<rect x="-76" y="-82" width="16" height="36" rx="8" fill="${c}" opacity=".5"/><rect x="60" y="-82" width="16" height="36" rx="8" fill="${c}" opacity=".5"/><line y1="-108" y2="-130" stroke="${c}" stroke-width="8"/><circle cy="-134" r="10" fill="#FFAA66"/><rect x="-62" y="-112" width="124" height="96" rx="30" fill="${c}"/><rect x="-46" y="-96" width="92" height="64" rx="22" fill="#FFFFFE"/><g class="open"><circle cx="-19" cy="-68" r="9" fill="#17233D"/><circle cx="19" cy="-68" r="9" fill="#17233D"/></g><g class="shut" fill="none" stroke="#17233D" stroke-width="5" stroke-linecap="round"><path d="M-28 -68Q-19 -61 -10 -68M10 -68Q19 -61 28 -68"/></g><path d="M-12 -49Q0 -39 12 -49" fill="none" stroke="#17233D" stroke-width="5" stroke-linecap="round"/>`;
 const manHead='<circle cy="-68" r="46" fill="#F7CBA3"/><path d="M-48 -66Q-50 -120 0 -120Q50 -120 48 -66Q36 -90 10 -92Q-24 -92 -48 -66Z" fill="#5E4130"/><circle cx="-16" cy="-62" r="6" fill="#17233D"/><circle cx="16" cy="-62" r="6" fill="#17233D"/><path d="M-13 -44Q0 -33 13 -44" fill="none" stroke="#17233D" stroke-width="5" stroke-linecap="round"/>';
+/* Nhân vật vẽ SVG nhiều lớp: da, tóc (sau và trước mặt), áo, phụ kiện. Mắt dùng lại .open/.shut để đổi theo trạng thái. */
+const LOOKS={
+  skin:{s1:'#FBDDBF',s2:'#F7CBA3',s3:'#E0A97A',s4:'#B97B4D',s5:'#7B4A2D'},
+  hairc:{c1:'#2B1B12',c2:'#5E4130',c3:'#A9702F',c4:'#D8B25A',c5:'#B23B2A',c6:'#8D93A1',c7:'#6D3BC4',c8:'#2457E6'},
+  shirt:{p1:'#2457E6',p2:'#3F7D20',p3:'#A62667',p4:'#8C5A00',p5:'#0B7A6F',p6:'#6D3BC4',p7:'#B84E0B',p8:'#33456F'}};
+const HAIRS=[['short','Ngắn'],['long','Dài'],['bun','Búi'],['curly','Xoăn'],['spiky','Dựng'],['bald','Không tóc']];
+const ACCS=[['none','Không'],['glasses','Kính'],['headphones','Tai nghe'],['cap','Mũ lưỡi trai'],['tie','Cà vạt']];
+const hashStr=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+function autoLook(id){const h=hashStr(id);return{kind:'person',skin:'s'+(h%5+1),hair:HAIRS[(h>>>3)%6][0],hairc:'c'+((h>>>5)%8+1),acc:ACCS[(h>>>8)%5][0]}}
+const lookOf=id=>Object.assign(autoLook(id),cast(id).look||{});
+const HAIR_BACK={long:c=>`<path d="M-52 -64Q-58 -126 0 -126Q58 -126 52 -64L58 0Q40 10 28 -2L28 -56L-28 -56L-28 -2Q-40 10 -58 0Z" fill="${c}"/>`,
+  bun:c=>`<circle cy="-124" r="20" fill="${c}"/>`};
+const HAIR_FRONT={short:c=>`<path d="M-48 -66Q-50 -122 0 -122Q50 -122 48 -66Q38 -92 12 -94Q-22 -94 -48 -66Z" fill="${c}"/>`,
+  long:c=>`<path d="M-48 -66Q-50 -122 0 -122Q50 -122 48 -66Q30 -96 0 -88Q-30 -96 -48 -66Z" fill="${c}"/>`,
+  bun:c=>`<path d="M-47 -68Q-48 -118 0 -118Q48 -118 47 -68Q34 -90 0 -86Q-34 -90 -47 -68Z" fill="${c}"/>`,
+  curly:c=>`<g fill="${c}"><circle cx="-40" cy="-90" r="16"/><circle cx="-22" cy="-110" r="18"/><circle cx="6" cy="-117" r="18"/><circle cx="30" cy="-107" r="17"/><circle cx="44" cy="-86" r="15"/></g>`,
+  spiky:c=>`<path d="M-48 -70L-44 -114L-26 -95L-14 -128L2 -97L18 -130L28 -95L46 -114L48 -70Q36 -92 0 -92Q-36 -92 -48 -70Z" fill="${c}"/>`};
+const ACC_TOP={glasses:()=>`<g fill="none" stroke="#17233D" stroke-width="4"><rect x="-35" y="-76" width="27" height="22" rx="8"/><rect x="8" y="-76" width="27" height="22" rx="8"/><path d="M-8 -68H8"/></g>`,
+  headphones:()=>`<path d="M-52 -66Q-52 -130 0 -130Q52 -130 52 -66" fill="none" stroke="#26324D" stroke-width="9" stroke-linecap="round"/><rect x="-62" y="-80" width="16" height="32" rx="8" fill="#26324D"/><rect x="46" y="-80" width="16" height="32" rx="8" fill="#26324D"/>`,
+  cap:c=>`<path d="M-50 -84Q-48 -130 0 -130Q48 -130 50 -84Z" fill="${c}"/><path d="M-6 -86H66Q68 -76 56 -74H-6Z" fill="${c}" opacity=".85"/>`};
+/* full=true: cả thân (cho sơ đồ); full=false: chỉ đầu (cho avatar nhỏ trong chat) */
+function personSvg(L,color,full){
+  const sk=LOOKS.skin[L.skin]||LOOKS.skin.s2,hc=LOOKS.hairc[L.hairc]||LOOKS.hairc.c2,sh=LOOKS.shirt[L.shirt]||color,hair=L.hair||'short';
+  const body=full?`<path d="M-76 60V40Q-76 -10 -32 -10H32Q76 -10 76 40V60Z" fill="${sh}"/><path d="M-24 -10L0 32L24 -10Z" fill="#FFFFFE"/><rect x="-15" y="-30" width="30" height="28" rx="10" fill="${sk}"/>${L.acc==='tie'?'<path d="M-9 -4L9 -4L6 10L12 40L0 52L-12 40L-6 10Z" fill="#B83A3A"/>':''}`:'';
+  const top=L.acc==='cap'?ACC_TOP.cap(sh):(ACC_TOP[L.acc]||(()=>''))();
+  return `${(HAIR_BACK[hair]||(()=>''))(hc)}${body}<circle cy="-68" r="46" fill="${sk}"/>${(HAIR_FRONT[hair]||(()=>''))(hc)}<circle cx="-30" cy="-50" r="6" fill="#FF8A80" opacity=".3"/><circle cx="30" cy="-50" r="6" fill="#FF8A80" opacity=".3"/><g class="open"><circle cx="-16" cy="-62" r="6" fill="#17233D"/><circle cx="16" cy="-62" r="6" fill="#17233D"/></g><g class="shut" fill="none" stroke="#17233D" stroke-width="5" stroke-linecap="round"><path d="M-22 -62Q-16 -57 -10 -62M10 -62Q16 -57 22 -62"/></g><path d="M-13 -44Q0 -33 13 -44" fill="none" stroke="#17233D" stroke-width="5" stroke-linecap="round"/>${top}`}
 function art(id){const {color:c,icon}=cast(id);
+  if(id!=='human'&&lookOf(id).kind!=='robot')return `<svg class="art" viewBox="-96 -148 192 212" aria-hidden="true">${personSvg(lookOf(id),c,true)}${icon?`<g transform="translate(58 26)"><circle r="33" fill="#FFFFFE" stroke="${c}" stroke-width="5"/><path d="${icon}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</svg>`;
   return id==='human'?`<svg class="art" viewBox="-92 -138 184 202" aria-hidden="true"><path d="M-76 60V40Q-76 -10 -32 -10H32Q76 -10 76 40V60Z" fill="${c}"/><path d="M-24 -10L0 32L24 -10Z" fill="#FFFFFE"/><rect x="-15" y="-30" width="30" height="28" rx="10" fill="#EFB98C"/>${manHead}</svg>`
   :`<svg class="art" viewBox="-96 -148 192 212" aria-hidden="true">${face(c)}<path d="M-68 60V36Q-68 -8 -28 -8H28Q68 -8 68 36V60Z" fill="${c}"/>${icon?`<g transform="translate(58 26)"><circle r="33" fill="#FFFFFE" stroke="${c}" stroke-width="5"/><path d="${icon}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</svg>`}
-const head=(id,cls='')=>{const c=cast(id==='all'?'lead':id);return `<svg class="${cls}" viewBox="-104 -168 208 208" style="--c:${c.color}" aria-hidden="true"><g transform="translate(0 6)">${id==='human'?manHead:face(c.color)}</g></svg>`};
+const head=(id,cls='')=>{const c=cast(id==='all'?'lead':id);return `<svg class="${cls}" viewBox="-104 -168 208 208" style="--c:${c.color}" aria-hidden="true"><g transform="translate(0 6)">${id==='human'?manHead:(lookOf(id==='all'?'lead':id).kind==='robot'?face(c.color):personSvg(lookOf(id==='all'?'lead':id),c.color,false))}</g></svg>`};
 const DOTS='<span class="dots"><i></i><i></i><i></i></span>';
 const nm=n=>n==='all'?'Cả team':cast(n).name;
 
@@ -384,12 +466,14 @@ const time=t=>new Date(t).toLocaleTimeString('vi-VN',{hour12:false});
 /* Bàn làm việc 2D: màn hình, bàn phím, tờ báo cáo; trạng thái đổi qua class của .actor */
 const DESK='<svg class="desk" viewBox="0 0 200 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="mon"><rect x="128" y="0" width="64" height="42" rx="6" fill="#26324D"/><rect class="scr" x="133" y="5" width="54" height="30" rx="3"/><g class="lns"><rect class="ln" x="138" y="10" width="34" height="3" rx="1.5"/><rect class="ln" x="138" y="17" width="44" height="3" rx="1.5"/><rect class="ln" x="138" y="24" width="26" height="3" rx="1.5"/></g><rect x="154" y="40" width="12" height="5" fill="#26324D"/></g><rect x="10" y="48" width="180" height="32" rx="5" fill="#B98350"/><rect x="4" y="34" width="192" height="16" rx="7" fill="#DDAB70"/><rect x="4" y="46" width="192" height="4" fill="#0000001a"/><rect x="20" y="58" width="56" height="7" rx="3.5" style="fill:var(--c)" opacity=".9"/><rect x="58" y="37" width="48" height="7" rx="3" fill="#EEF1F7"/><g class="paper"><rect x="108" y="20" width="22" height="17" rx="2" fill="#fff" stroke="#C3CEDF" transform="rotate(-6 119 28)"/><path d="M113 29l4 4 8-9" fill="none" stroke="#0A6450" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
 function buildStage(){
-  const ORD=['researcher','writer','reviewer'],rank=n=>ORD.includes(n)?ORD.indexOf(n):9,names=W.roster.map(r=>r.name).filter(n=>n!=='lead').sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)),key=names.join(',');
+  const ORD=['researcher','writer','reviewer'],rank=n=>ORD.includes(n)?ORD.indexOf(n):9,names=W.roster.map(r=>r.name).filter(n=>n!=='lead').sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)),looks=W.roster.filter(r=>r.custom).map(r=>r.name+':'+JSON.stringify(r.look||{})).join('|'),key=names.join(',')+'#'+looks;
+  W.roster.forEach(r=>{if(r.custom)cast(r.name).look=r.look&&Object.keys(r.look).length?r.look:null});
   if(key===rosterKey)return;rosterKey=key;nodes={};$('#top').textContent='';$('#team').textContent='';
   for(const id of ['human','lead',...names]){
     const d=document.createElement('div'),boss=id==='lead'||id==='human';d.className='actor '+(boss?'boss'+(id==='human'?' me':''):'card');d.style.setProperty('--c',cast(id).color);
     const who=`<p class="name">${esc(cast(id).name)}${W.roster.find(r=>r.name===id&&r.custom)?' <span class="chip">thêm</span>':''}</p><p class="id">${esc(cast(id).tag)}</p><span class="pill"></span>`,seat=`<div class="seat"><div class="face"><div class="ring"></div>${art(id)}${DOTS}</div>${DESK}</div>`;
     d.innerHTML=boss?`${seat}<div class="who-info">${who}<p class="doing"></p><p class="count"></p></div>`:`<div class="bubble"><p class="doing"></p></div>${seat}<div class="who-info">${who}<p class="count"></p></div>`;
+    if(!boss&&W.roster.find(r=>r.name===id&&r.custom)){d.dataset.edit=id;d.title='Bấm để chỉnh ngoại hình và tính cách'}
     (boss?$('#top'):$('#team')).append(d);
     nodes[id]=d;d.q={pill:d.querySelector('.pill'),doing:d.querySelector('.doing'),count:d.querySelector('.count'),face:d.querySelector('.face')};
   }
@@ -543,14 +627,79 @@ function renderSet(){
 const head_=n=>head(n);
 const fillSkill=s=>{$('#sName').value=s?s.name:'';$('#sDesc').value=s?s.description:'';$('#sBody').value=s?s.body:''};
 const DEF_TEAM="Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.";
-const fillRole=r=>{$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):DEF_TEAM;$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';$('#rWrite').value=r?(r.write||''):'';$('#rBash').value=r?(r.bash||[]).join('\n'):'';$('#rCheck').value=r?(r.check||[]).join('\n'):'';
+let RPERSONA={},RLOOK={};
+const fillRole=r=>{RPERSONA=(r&&r.persona)||{};RLOOK=(r&&r.look)||{};$('#rPersonaSum').textContent=personaSummary(RPERSONA);$('#rLookMini').innerHTML=miniLook(RLOOK,'');$('#rName').value=r?r.name:'';$('#rDesc').value=r?r.description:'';$('#rWhen').value=r?r.when:'';$('#rMind').value=r?r.mindset:'';$('#rTeam').value=r?(r.teamwork||''):DEF_TEAM;$('#rNever').value=r?(r.never||''):'';$('#rDeliver').value=r?(r.deliver||''):'';$('#rWrite').value=r?(r.write||''):'';$('#rBash').value=r?(r.bash||[]).join('\n'):'';$('#rCheck').value=r?(r.check||[]).join('\n'):'';
   checks('#rTools',S.tools,r?r.tools:[]);checks('#rMcp',S.mcp.map(m=>m.name),r?(r.mcp||[]):[]);checks('#rSkills',S.allSkills,r?r.skills:[])};
 $('#addSkill').onclick=()=>{fillSkill(null);show('skillForm')};
 $('#addRole').onclick=()=>{fillRole(null);show('roleForm')};
 $('#saveRules').onclick=()=>act('/api/rules',{text:$('#rules').value},'Đã lưu rule.','ruleForm');
 $('#saveSkill').onclick=()=>act('/api/skill',{name:$('#sName').value,description:$('#sDesc').value,body:$('#sBody').value},'Đã lưu skill.','skillForm');
-$('#saveRole').onclick=()=>act('/api/role',{name:$('#rName').value,description:$('#rDesc').value,when:$('#rWhen').value,mindset:$('#rMind').value,teamwork:$('#rTeam').value,never:$('#rNever').value,deliver:$('#rDeliver').value,write:$('#rWrite').value,bash:$('#rBash').value,check:$('#rCheck').value,tools:picked('#rTools'),mcp:picked('#rMcp'),skills:picked('#rSkills')},'Đã lưu thành viên.','roleForm');
+$('#saveRole').onclick=()=>act('/api/role',{name:$('#rName').value,description:$('#rDesc').value,when:$('#rWhen').value,mindset:$('#rMind').value,teamwork:$('#rTeam').value,never:$('#rNever').value,deliver:$('#rDeliver').value,persona:RPERSONA,look:RLOOK,write:$('#rWrite').value,bash:$('#rBash').value,check:$('#rCheck').value,tools:picked('#rTools'),mcp:picked('#rMcp'),skills:picked('#rSkills')},'Đã lưu thành viên.','roleForm');
 $('#saveMcp').onclick=()=>act('/api/mcp',{name:$('#mName').value,command:$('#mCmd').value,args:$('#mArgs').value},'Đã lưu MCP server.','mcpForm');
+/* Khung chọn tính cách: dùng chung cho form thêm thành viên và popup thành viên. */
+/* Ngoại hình đang chọn: ô chưa chọn dùng ngoại hình tự sinh từ tên */
+const lookFull=(L,name)=>Object.assign(autoLook(name||'moi'),L||{});
+const miniLook=(L,name)=>'<svg viewBox="-104 -168 208 208" aria-hidden="true"><g transform="translate(0 6)">'+(lookFull(L,name).kind==='robot'?face('#33456F'):personSvg(lookFull(L,name),'#33456F',false))+'</g></svg>';
+const PSLIDE=[['strict','Mức khắt khe khi duyệt','dễ tính','rất khắt khe'],['brief','Độ dài lời nói','rất ngắn','chi tiết']];
+let PD=null,PDONE=null;
+function personaSummary(p){p=p||{};const o=S.persona||{voices:[],traits:[]},v=o.voices.find(x=>x.key===p.voice),
+  t=(p.traits||[]).map(k=>(o.traits.find(x=>x.key===k)||{}).label).filter(Boolean),
+  bits=[v&&v.label,t.join(', '),p.catch&&('“'+p.catch+'”')].filter(Boolean);return bits.length?bits.join(' · '):'Mặc định (chưa chọn)'}
+function personaOut(){const o={};if(PD.voice)o.voice=PD.voice;if(PD.traits.length)o.traits=PD.traits.slice();
+  for(const k of['strict','brief'])if(PD[k]!==3)o[k]=PD[k];if(PD.catch.trim())o.catch=PD.catch.trim();if(PD.text.trim())o.text=PD.text.trim();return o}
+function personaPreview(){const o=S.persona,v=o.voices.find(x=>x.key===PD.voice);
+  $('#pSay').textContent=(v?v.sample:'Mình trả lại phần này: dòng 12 chưa có nguồn. Bạn bổ sung giúp mình nhé.')+(PD.catch.trim()?' '+PD.catch.trim():'');
+  $('#pAvatar').innerHTML=miniLook(PD.look,PD.name);
+  const lv=(n,a,b)=>n<3?a:n>3?b:'vừa phải';
+  $('#pMeta').textContent='Khi duyệt: '+lv(PD.strict,'dễ tính','khắt khe')+' · Lời nói: '+lv(PD.brief,'ngắn','chi tiết')+(PD.traits.length?' · '+personaSummary({traits:PD.traits}):'')}
+function personaRender(){const o=S.persona;
+  $('#pVoices').innerHTML=[{key:'',label:'Mặc định'}].concat(o.voices).map(v=>'<button type="button" class="pcard'+(PD.voice===v.key?' on':'')+'" data-voice="'+esc(v.key)+'">'+esc(v.label)+'</button>').join('');
+  $('#pTraits').innerHTML=o.traits.map(t=>'<button type="button" class="pchip'+(PD.traits.includes(t.key)?' on':'')+'" data-trait="'+esc(t.key)+'">'+esc(t.label)+'</button>').join('');
+  $('#pSlides').innerHTML=PSLIDE.map(([k,l,a,b])=>'<div class="pslide"><span>'+l+'</span><small>'+a+'</small><input type="range" min="1" max="5" step="1" value="'+PD[k]+'" data-slide="'+k+'" aria-label="'+l+'"><small>'+b+'</small></div>').join('');
+  $('#pCatch').value=PD.catch;$('#pText').value=PD.text;personaPreview()}
+function openPersona(p,look,name,done){$('#personaForm .ctabs').hidden=!CT;p=p||{};PD={look:look||{},name:name||'',voice:p.voice||'',traits:(p.traits||[]).slice(0,3),strict:p.strict||3,brief:p.brief||3,catch:p.catch||'',text:p.text||''};PDONE=done;personaRender();show('personaForm')}
+/* Màn hình Ngoại hình: ảnh lớn đổi ngay khi chỉnh, có nút xem các trạng thái làm việc. */
+let CT=null,LD=null,LDONE=null,LSTATE='ready';
+const LSTATES=[['ready','Chờ lệnh'],['busy','Đang làm'],['think','Đang nghĩ'],['rest','Nghỉ']];
+function lookView(){const L=lookFull(LD.look,LD.name),c=LD.color,v=$('#lkView');v.className='lkview '+LSTATE;v.style.setProperty('--c',c);
+  v.innerHTML=(L.kind==='robot'?'<svg class="art" viewBox="-96 -148 192 212" aria-hidden="true">'+face(c)+'<path d="M-68 60V36Q-68 -8 -28 -8H28Q68 -8 68 36V60Z" fill="'+c+'"/></svg>':'<svg class="art" viewBox="-96 -148 192 212" aria-hidden="true">'+personSvg(L,c,true)+'</svg>')+'<b>'+esc(LD.name||'Nhân vật mới')+'</b>';
+  $('#lkStates').innerHTML=LSTATES.map(([k,l])=>'<button type="button" class="pchip sm'+(LSTATE===k?' on':'')+'" data-ls="'+k+'">'+l+'</button>').join('')}
+function lookRender(){const L=lookFull(LD.look,LD.name),sw=(k,map)=>Object.entries(map).map(([key,hex])=>'<button type="button" class="sw'+(L[k]===key?' on':'')+'" style="background:'+hex+'" data-lk="'+k+'" data-lv="'+key+'" aria-label="'+k+' '+key+'"></button>').join(''),
+  chips=(k,list)=>list.map(([key,label])=>'<button type="button" class="pchip sm'+(L[k]===key?' on':'')+'" data-lk="'+k+'" data-lv="'+key+'">'+label+'</button>').join('');
+  $('#pLook').innerHTML='<div class="lookrow"><b>Kiểu</b>'+chips('kind',[['person','Người'],['robot','Robot']])+'</div>'
+   +(L.kind==='robot'?'':'<div class="lookrow"><b>Da</b>'+sw('skin',LOOKS.skin)+'</div><div class="lookrow"><b>Tóc</b>'+chips('hair',HAIRS)+'</div><div class="lookrow"><b>Màu tóc</b>'+sw('hairc',LOOKS.hairc)+'</div><div class="lookrow"><b>Áo</b>'+sw('shirt',LOOKS.shirt)+'<button type="button" class="pchip sm" data-lk="shirt" data-lv="">Theo màu team</button></div><div class="lookrow"><b>Phụ kiện</b>'+chips('acc',ACCS)+'</div>')
+   +'<div class="lookrow"><button type="button" class="pchip sm" id="lkRandom">🎲 Ngẫu nhiên</button><button type="button" class="pchip sm" id="lkAuto">Tự chọn theo tên</button></div>'}
+function openLook(look,name,done){$('#lookForm .ctabs').hidden=!CT;LD={look:Object.assign({},look||{}),name:name||'',color:(name&&PRESET[name]&&PRESET[name].color)||'#33456F'};LDONE=done;LSTATE='ready';lookRender();lookView();show('lookForm')}
+$('#pLook').addEventListener('click',e=>{const b=e.target.closest('[data-lk]'),pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(b){const k=b.dataset.lk,v=b.dataset.lv;if(v)LD.look[k]=v;else delete LD.look[k];lookRender();lookView();return}
+  if(e.target.closest('#lkRandom')){LD.look={kind:'person',skin:pick(Object.keys(LOOKS.skin)),hair:pick(HAIRS)[0],hairc:pick(Object.keys(LOOKS.hairc)),shirt:pick(Object.keys(LOOKS.shirt)),acc:pick(ACCS)[0]};lookRender();lookView()}
+  if(e.target.closest('#lkAuto')){LD.look={};lookRender();lookView()}});
+$('#lkStates').addEventListener('click',e=>{const b=e.target.closest('[data-ls]');if(b){LSTATE=b.dataset.ls;lookView()}});
+/* Bấm nhân vật thêm trên sơ đồ: chỉnh ngoại hình (ảnh lớn đổi ngay), nút Tính cách… mở hộp tính cách; lưu ngay. */
+/* Hai hộp này nằm trong dialog Cài đặt team (đang ẩn): chuyển ra body để mở được từ sơ đồ. */
+document.body.append($('#lookForm'),$('#personaForm'));
+async function charEdit(name){
+  let r;try{S=await api('/api/state');r=(S.roles||[]).find(x=>x.name===name)}catch(e){return}
+  if(!r)return;let L=r.look||{},P=r.persona||{};
+  const save=msg=>api('/api/role',{...r,look:L,persona:P,bash:(r.bash||[]).join('\n'),check:(r.check||[]).join('\n')}).then(()=>{refresh()},e=>alert(e.message));
+  const lookOut=()=>{L=Object.assign({},LD.look)},openL=()=>openLook(L,name,l=>{L=l;save()}),openP=()=>openPersona(P,L,name,p=>{P=p;save()});
+  CT={look:()=>{P=personaOut();$('#personaForm').close();openL();tabOn('look')},persona:()=>{lookOut();$('#lookForm').close();openP();tabOn('persona')}};
+  openL();tabOn('look')}
+const tabOn=k=>document.querySelectorAll('.ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.ct===k));
+document.addEventListener('click',e=>{const b=e.target.closest('.ctabs [data-ct]');if(b&&CT&&!b.classList.contains('on'))CT[b.dataset.ct]()});
+for(const id of ['lookForm','personaForm'])$('#'+id).addEventListener('close',()=>setTimeout(()=>{if(!$('#lookForm').open&&!$('#personaForm').open)CT=null},0));
+$('#team').addEventListener('click',e=>{const c=e.target.closest('.actor[data-edit]');if(c)charEdit(c.dataset.edit)});
+$('#lkDone').onclick=()=>{const look=Object.assign({},LD.look);$('#lookForm').close();LDONE(look)};
+$('#pVoices').addEventListener('click',e=>{const b=e.target.closest('[data-voice]');if(!b)return;PD.voice=b.dataset.voice;personaRender()});
+$('#pTraits').addEventListener('click',e=>{const b=e.target.closest('[data-trait]');if(!b)return;const k=b.dataset.trait,i=PD.traits.indexOf(k);
+  if(i>=0)PD.traits.splice(i,1);else if(PD.traits.length>=3){say('Chọn tối đa 3 tính cách',true);return}else PD.traits.push(k);personaRender()});
+$('#pSlides').addEventListener('input',e=>{const k=e.target.dataset.slide;if(k){PD[k]=+e.target.value;personaPreview()}});
+$('#pCatch').addEventListener('input',e=>{PD.catch=e.target.value;personaPreview()});
+$('#pText').addEventListener('input',e=>{PD.text=e.target.value});
+$('#pClear').onclick=()=>{Object.assign(PD,{voice:'',traits:[],strict:3,brief:3,catch:'',text:''});personaRender()};
+$('#pDone').onclick=()=>{const out=personaOut();$('#personaForm').close();PDONE(out)};
+$('#rPersonaBtn').onclick=()=>openPersona(RPERSONA,RLOOK,$('#rName').value.trim(),p=>{RPERSONA=p;$('#rPersonaSum').textContent=personaSummary(p)});
+$('#rLookBtn').onclick=()=>openLook(RLOOK,$('#rName').value.trim(),l=>{RLOOK=l;$('#rLookMini').innerHTML=miniLook(l,$('#rName').value.trim())});
 /* Popup thành viên dạng một file markdown: sửa cả nội dung, trừ tên, công cụ, MCP, skill (khối khóa phía trên). */
 const MD=[['Vai trò','description'],['Lead giao việc khi','when'],['Mindset','mindset'],['Teamwork','teamwork'],['Never','never'],['Deliver','deliver'],['Được ghi vào','write']];
 function memberInfo(name){
@@ -564,16 +713,17 @@ function memberInfo(name){
   const md=sec.map(([t,,v])=>'## '+t+'\n'+v.trim()).join('\n\n')+'\n';
   const box='width:100%;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;line-height:1.5;';
   $('#memBody').innerHTML='<h3>'+esc(name)+(m.custom?' <span class="chip">thêm</span>':' <span class="chip">mặc định</span>')+'</h3>'
-    +'<p class="note">'+(r?'Sửa nội dung như một file markdown rồi bấm <b>Lưu</b>. Khối trên cùng (tên, công cụ, MCP, skill) bị khóa: công cụ, MCP, skill bật/tắt ở bảng Cài đặt team.':'Thành viên mặc định do framework giữ nên không sửa được.')+'</p>'
+    +'<p class="note">'+(r?'Sửa nội dung như một file markdown rồi bấm <b>Lưu</b>. Khối trên cùng (tên, công cụ, MCP, skill) bị khóa: công cụ, MCP, skill bật/tắt ở bảng Cài đặt team. Ngoại hình và tính cách: bấm vào nhân vật trên sơ đồ team.':'Thành viên mặc định do framework giữ nên không sửa được.')+'</p>'
     +'<textarea disabled style="'+box+'min-height:5.6rem;background:var(--paper);color:var(--soft);cursor:not-allowed;margin-bottom:.5rem">'+esc(head)+'</textarea>'
     +(r?'<textarea id="mdText" spellcheck="false" style="'+box+'min-height:26rem">'+esc(md)+'</textarea>':'')
     +'<p>'+(r?'<button class="btn main" id="mdSave">Lưu</button> <button class="btn del" id="mdDel">Xóa thành viên</button> ':'')+'<button class="btn" data-cancel="memberInfo">'+(r?'Hủy':'Đóng')+'</button></p>';
+  const curP=r?(r.persona||{}):{},curL=r?(r.look||{}):{};
   if(r)$('#mdDel').onclick=()=>{if(confirm('Xóa thành viên '+name+'?'))act('/api/role/delete',{name},'Đã xóa thành viên '+name+'.','memberInfo')};
   if(r)$('#mdSave').onclick=()=>{
     const got={};let cur=null;
     for(const line of $('#mdText').value.split('\n')){const h=line.match(/^##\s+(.+?)\s*$/);if(h){cur=h[1];got[cur]=[];}else if(cur)got[cur].push(line)}
     const val=t=>(got[t]||[]).join('\n').trim(),one=t=>val(t).replace(/\s*\n\s*/g,' ');
-    const b={name,description:one('Vai trò'),when:one('Lead giao việc khi'),mindset:val('Mindset'),teamwork:val('Teamwork'),never:one('Never'),deliver:one('Deliver'),write:one('Được ghi vào'),tools:r.tools||[],mcp:r.mcp||[],skills:r.skills||[]};
+    const b={name,description:one('Vai trò'),when:one('Lead giao việc khi'),mindset:val('Mindset'),teamwork:val('Teamwork'),never:one('Never'),deliver:one('Deliver'),write:one('Được ghi vào'),persona:curP,look:curL,tools:r.tools||[],mcp:r.mcp||[],skills:r.skills||[]};
     if('bash' in r)b.bash=val('Lệnh Bash');if('check' in r)b.check=val('Lệnh nghiệm thu');
     act('/api/role',b,'Đã lưu thành viên '+name+'.','memberInfo')};
   const d=$('#memberInfo');if(!d.open)d.showModal();d.scrollTop=0}

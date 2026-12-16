@@ -86,6 +86,20 @@ python3 monitor/new_team.py <tên>      # tên: chữ thường, số, gạch ng
 
 Lead giao việc một lần rồi lùi lại. Các thành viên tự bàn giao cho nhau (`[BÀN GIAO]`), người nhận kiểm đầu vào (`[ĐẠT]` hoặc `[TRẢ LẠI]` kèm danh sách lỗi), người làm sai tự sửa và bàn giao lại, lặp đến khi đạt mới sang bước sau. Quá 5 vòng cùng một lỗi thì gửi `[KẸT]` cho lead. Chỉ thành viên cuối chuỗi báo cáo cho lead. Luật nằm ở `CLAUDE.md` (mục "How we work together"), cách dựng chuỗi nằm ở skill `run-team`, và dòng Teamwork mặc định của role thêm do `agent_file()` trong `custom-ui.py` sinh. Cả ba nằm trong `core/` nên team tạo mới bằng `new_team.py` có luật này; team tạo trước đó chỉ có khi được cập nhật.
 
+### 4.1c Nhân vật và tính cách thành viên
+
+**Ngoại hình** (chỉ để hiển thị; bấm vào nhân vật thêm trên sơ đồ để mở màn hình có ảnh nhân vật lớn đổi ngay khi chỉnh): mỗi thành viên là một nhân vật vẽ SVG nhiều lớp trên sơ đồ 2D và trong chat: kiểu (người hoặc robot), màu da, kiểu và màu tóc, màu áo, phụ kiện (kính, tai nghe, mũ, cà vạt). Chưa chọn thì web tự sinh ngoại hình theo tên, nên mỗi người một vẻ. Lưu ở `custom/roles.json`, trường `look`; không vào file agent. File import `.md` nhận dòng đầu file `look: kind=person skin=s3 hair=bun hairc=c4 shirt=p6 acc=cap`.
+
+**Tính cách** (ảnh hưởng cách nói):
+
+Mỗi thành viên có thể có một tính cách, chọn trong form "Thêm thành viên" hoặc bấm vào nhân vật trên sơ đồ team (hộp chỉnh có hai tab "Ngoại hình" và "Tính cách", bấm Xong là lưu; popup nội dung thành viên chỉ còn sửa markdown): giọng nói (lịch sự, thân thiện, Gen Z, thẳng, hài hước), tối đa 3 tính cách, hai thanh trượt (mức khắt khe khi duyệt, độ dài lời nói), câu cửa miệng và ghi chú tự do. Khung có bong bóng xem thử.
+
+- Lưu ở `custom/roles.json`, trường `persona`. Sinh ra mục `**Personality:**` trong `custom/agents/<role>.md` rồi sang `.claude/agents/`. Bỏ trống thì không có mục này.
+- Tính cách chỉ đổi cách nói và mức khắt khe. Nó không đổi dòng Never, các dấu `[BÀN GIAO]` `[ĐẠT]` `[TRẢ LẠI]` `[KẸT]`, định dạng báo cáo hay luật "mỗi số liệu có nguồn", và không dùng trong file nộp.
+- Bảng lựa chọn nằm ở `PERSONA` trong `custom-ui.py`; thêm giọng mới là thêm một dòng.
+- File import `.md` nhận `## Tính cách` (ghi chú tự do) và các dòng đầu file `voice`, `traits`, `catch`, `strict`, `brief`.
+- Sửa tay mục Personality trong file agent sẽ bị ghi đè lần lưu kế tiếp từ web (web chỉ đọc ngược description, mindset, teamwork, deliver).
+
 ### 4.2 Chạy team: `cd teams/<tên> && ./run-team.sh`
 
 ```

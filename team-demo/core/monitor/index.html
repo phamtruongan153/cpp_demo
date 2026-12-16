@@ -230,6 +230,24 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
 #addImport:hover{border-color:#8FD1B6;box-shadow:0 12px 28px -8px #0a645040}#addImport:hover::after{background:#0A6450}
 
 /* ===== Sơ đồ team 2D: cảnh văn phòng ===== */
+/* trang trí văn phòng: cửa sổ theo giờ thật, đồng hồ, bảng tên team, kệ cây, thảm */
+#decor{position:absolute;left:0;right:0;top:0;height:30%;pointer-events:none;container-type:size;display:flex;justify-content:space-around;align-items:center;padding:0 3%;--sky1:#8EC5F5;--sky2:#DCEEFD;--orb:#FFD66B}
+#decor.dusk{--sky1:#F29E6E;--sky2:#FBD9A8;--orb:#FFF1C9}#decor.night{--sky1:#17244A;--sky2:#3A4F86;--orb:#F4F1E4}
+#decor .stars{opacity:0}#decor.night .stars{opacity:1}#decor .cloud{opacity:.9}#decor.night .cloud{opacity:.12}#decor.dusk .cloud{opacity:.6}
+#decor .dwin{height:64cqh;width:auto;filter:drop-shadow(0 6px 10px #17233d22)}
+#decor .dclock{height:32cqh;width:auto;filter:drop-shadow(0 4px 8px #17233d26)}
+#decor .dshelf{height:44cqh;width:auto;align-self:flex-end;margin-bottom:6cqh}
+#decor .dboard{position:relative;height:58cqh;min-width:34cqh;padding:0 1.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:#fff;border:3px solid #CBD5E6;border-radius:12px;box-shadow:0 8px 16px #17233d1f}
+#decor .dboard b{white-space:nowrap;font-size:clamp(.95rem,12cqh,1.5rem);letter-spacing:.02em;color:var(--ink)}
+#decor .dboard .notes{display:flex;gap:.35rem}#decor .dboard .notes i{width:1.1rem;height:1.1rem;border-radius:3px;background:#FFE08A;transform:rotate(-4deg)}
+#decor .dboard .notes i:nth-child(2){background:#B9E4D0;transform:rotate(3deg)}#decor .dboard .notes i:nth-child(3){background:#BFD3FB}#decor .dboard .notes i:nth-child(4){background:#F9C6C0;transform:rotate(4deg)}
+#decor .dboard em{position:absolute;left:12%;right:12%;bottom:-9px;height:7px;border-radius:4px;background:#B7C2D6}
+@container (max-width:760px){#decor .dclock,#decor .dshelf{display:none}}
+@container (max-width:520px){#decor .dwin:last-of-type{display:none}}
+#rug{position:absolute;left:5%;right:5%;top:50%;bottom:2.5%;border-radius:28px;pointer-events:none;background:
+  repeating-linear-gradient(135deg,#0000 0 14px,#ffffff38 14px 15px),#C98F7A38;box-shadow:inset 0 0 0 5px #ffffff66,inset 0 0 0 7px #b0705b40}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(60% 40% at 50% 0%,#ffffff70,#0000 70%),linear-gradient(180deg,#0000 calc(30% - 18px),#6b5a3a1f calc(30% + 5px),#0000 calc(30% + 60px))}
+
 #stage{border-radius:20px;padding:0 .8rem;background:
   repeating-linear-gradient(90deg,#0000 0 6rem,#8a6a3c0f 6rem calc(6rem + 1px)),
   linear-gradient(180deg,#E4ECF8 0,#E4ECF8 30%,#C7B08C 30%,#C7B08C calc(30% + 5px),#F3EADA calc(30% + 5px),#EFE3CE 100%);
@@ -320,7 +338,11 @@ dialog#lookForm{width:min(60rem,calc(100vw - 2rem))}
 <div class="tools"><span id="live" title="Đang kết nối"></span><select id="runSel" title="Chọn lần chạy"></select><button class="btn" id="openFiles">Kết quả</button><button class="btn main" id="openSetup">Cài đặt team</button></div></header>
 <div id="msg" hidden></div><p id="alert" role="status" hidden>Có vẻ một thành viên đang chờ cấp quyền. Hãy xem Terminal.</p>
 <main>
-<section id="stage" aria-label="Sơ đồ team"><svg id="wires" aria-hidden="true"></svg><div class="top" id="top"></div><div class="team" id="team"></div></section>
+<section id="stage" aria-label="Sơ đồ team"><div id="decor" aria-hidden="true"><svg class="dwin" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient><clipPath id="gl1"><rect x="9" y="9" width="102" height="76" rx="2"/></clipPath></defs><rect x="2" y="2" width="116" height="90" rx="6" fill="#fff" stroke="#CBD5E6" stroke-width="2"/><g clip-path="url(#gl1)"><rect x="9" y="9" width="102" height="76" fill="url(#sky1)"/><g class="stars" fill="#fff"><circle cx="24" cy="22" r="1"/><circle cx="52" cy="16" r="1.2"/><circle cx="84" cy="26" r="1"/><circle cx="100" cy="14" r=".9"/><circle cx="38" cy="34" r=".8"/></g><circle cx="88" cy="28" r="9" style="fill:var(--orb)"/><g class="cloud" fill="#fff"><ellipse cx="34" cy="30" rx="14" ry="5"/><ellipse cx="44" cy="26" rx="9" ry="5"/><ellipse cx="70" cy="46" rx="12" ry="4"/></g><path d="M9 85V64h8v-8h9v12h7V50h10v18h8V58h9v10h9V46h11v22h7V56h8v29z" fill="#9FB0CC" opacity=".75"/></g><path d="M60 9v76M9 47h102" stroke="#fff" stroke-width="4"/><rect x="0" y="90" width="120" height="8" rx="3" fill="#E3D7C2"/></svg>
+<svg class="dclock" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#CBD5E6" stroke-width="3"/><g stroke="#8A94A8" stroke-width="2" stroke-linecap="round"><path d="M30 8v4M30 48v4M8 30h4M48 30h4"/></g><line id="clkH" x1="30" y1="30" x2="30" y2="17" stroke="#17233D" stroke-width="3" stroke-linecap="round"/><line id="clkM" x1="30" y1="30" x2="30" y2="11" stroke="#2457E6" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="30" r="2.5" fill="#17233D"/></svg>
+<div class="dboard"><b id="boardName">Team</b><span class="notes"><i></i><i></i><i></i><i></i></span><em></em></div>
+<svg class="dshelf" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 55c-12-4-18-14-16-30 12 2 18 12 16 30zM50 55c12-4 18-14 16-30-12 2-18 12-16 30zM50 55c-3-10-2-22 0-34 3 12 3 24 0 34z" fill="#4FA877"/><path d="M38 55h24l-3 18H41z" fill="#D9825B"/><rect x="2" y="73" width="96" height="7" rx="3" fill="#C7B08C"/><rect x="6" y="52" width="8" height="21" rx="1" fill="#2457E6"/><rect x="15" y="56" width="7" height="17" rx="1" fill="#E58A2B"/><rect x="23" y="50" width="8" height="23" rx="1" fill="#0F8F6A"/><rect x="78" y="58" width="16" height="15" rx="1" fill="#8A6FD6"/></svg>
+<svg class="dwin" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient><clipPath id="gl2"><rect x="9" y="9" width="102" height="76" rx="2"/></clipPath></defs><rect x="2" y="2" width="116" height="90" rx="6" fill="#fff" stroke="#CBD5E6" stroke-width="2"/><g clip-path="url(#gl2)"><rect x="9" y="9" width="102" height="76" fill="url(#sky2)"/><g class="stars" fill="#fff"><circle cx="24" cy="22" r="1"/><circle cx="52" cy="16" r="1.2"/><circle cx="84" cy="26" r="1"/><circle cx="100" cy="14" r=".9"/><circle cx="38" cy="34" r=".8"/></g><circle cx="88" cy="28" r="9" style="fill:var(--orb)"/><g class="cloud" fill="#fff"><ellipse cx="34" cy="30" rx="14" ry="5"/><ellipse cx="44" cy="26" rx="9" ry="5"/><ellipse cx="70" cy="46" rx="12" ry="4"/></g><path d="M9 85V64h8v-8h9v12h7V50h10v18h8V58h9v10h9V46h11v22h7V56h8v29z" fill="#9FB0CC" opacity=".75"/></g><path d="M60 9v76M9 47h102" stroke="#fff" stroke-width="4"/><rect x="0" y="90" width="120" height="8" rx="3" fill="#E3D7C2"/></svg></div><div id="rug" aria-hidden="true"></div><svg id="wires" aria-hidden="true"></svg><div class="top" id="top"></div><div class="team" id="team"></div></section>
 <aside aria-label="Hội thoại của team"><header><h2>Hội thoại của team</h2><span id="horenso"></span><button type="button" class="btn" id="ttsBtn" hidden title="Đọc to lời nhắn của nhân vật bằng giọng của máy, theo tính cách đã chọn">🔊 Đọc to</button></header>
 <ol id="feed"></ol><p id="empty">Chưa có hội thoại. Gõ việc vào ô bên dưới, hoặc chạy <code>./run-team.sh</code> trong Terminal.</p>
 <div id="typing"></div>
@@ -494,6 +516,12 @@ function layoutTeam(){const t=$('#team'),n=t.children.length,rem=parseFloat(getC
   if(!n||!t.clientWidth)return;const fit=Math.max(1,Math.floor((t.clientWidth+.8*rem)/(10.5*rem+.8*rem))),cols=Math.ceil(n/Math.ceil(n/fit));
   t.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'}
 new ResizeObserver(()=>layoutTeam()).observe($('#team'));
+
+/* cửa sổ và đồng hồ theo giờ thật; bảng ghi tên team */
+function tickDecor(){const d=$('#decor');if(!d)return;const t=new Date(),h=t.getHours()+t.getMinutes()/60;
+  d.className=h>=6&&h<17?'':(h>=17&&h<19)||(h>=5&&h<6)?'dusk':'night';
+  $('#clkH').setAttribute('transform','rotate('+((h%12)*30)+' 30 30)');$('#clkM').setAttribute('transform','rotate('+(t.getMinutes()*6)+' 30 30)')}
+$('#boardName').textContent=document.title&&document.title!=='Agent team'?document.title:'Agent team';tickDecor();setInterval(tickDecor,30000);
 const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
 
 function paint(){

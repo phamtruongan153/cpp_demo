@@ -231,27 +231,28 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
 
 /* ===== Sơ đồ team 2D: cảnh văn phòng ===== */
 /* trang trí văn phòng: cửa sổ theo giờ thật, đồng hồ, bảng tên team, kệ cây, thảm */
-#decor{position:absolute;left:0;right:0;top:0;height:30%;pointer-events:none;container-type:size;display:flex;justify-content:space-around;align-items:center;padding:0 3%;--sky1:#8EC5F5;--sky2:#DCEEFD;--orb:#FFD66B}
+#decor{position:absolute;left:0;right:0;top:0;height:var(--wall,30%);pointer-events:none;container-type:size;display:flex;justify-content:space-around;align-items:center;padding:.4rem 3% calc(var(--wall,30%) - var(--sky,30%));box-sizing:border-box;--sky1:#8EC5F5;--sky2:#DCEEFD;--orb:#FFD66B}
 #decor.dusk{--sky1:#F29E6E;--sky2:#FBD9A8;--orb:#FFF1C9}#decor.night{--sky1:#17244A;--sky2:#3A4F86;--orb:#F4F1E4}
 #decor .stars{opacity:0}#decor.night .stars{opacity:1}#decor .cloud{opacity:.9}#decor.night .cloud{opacity:.12}#decor.dusk .cloud{opacity:.6}
-#decor .dwin{height:64cqh;width:auto;filter:drop-shadow(0 6px 10px #17233d22)}
-#decor .dclock{height:32cqh;width:auto;filter:drop-shadow(0 4px 8px #17233d26)}
-#decor .dshelf{height:44cqh;width:auto;align-self:flex-end;margin-bottom:6cqh}
-#decor .dboard{position:relative;height:58cqh;min-width:34cqh;padding:0 1.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:#fff;border:3px solid #CBD5E6;border-radius:12px;box-shadow:0 8px 16px #17233d1f}
+#decor .dwin{height:min(64cqh,200px);width:auto;filter:drop-shadow(0 6px 10px #17233d22)}
+#decor .dclock{height:min(32cqh,100px);width:auto;filter:drop-shadow(0 4px 8px #17233d26)}
+#decor .dshelf{height:min(44cqh,140px);width:auto;align-self:flex-end;margin-bottom:6cqh}
+#decor .dboard{position:relative;height:min(58cqh,180px);min-width:34cqh;padding:0 1.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:#fff;border:3px solid #CBD5E6;border-radius:12px;box-shadow:0 8px 16px #17233d1f}
 #decor .dboard b{white-space:nowrap;font-size:clamp(.95rem,12cqh,1.5rem);letter-spacing:.02em;color:var(--ink)}
 #decor .dboard .notes{display:flex;gap:.35rem}#decor .dboard .notes i{width:1.1rem;height:1.1rem;border-radius:3px;background:#FFE08A;transform:rotate(-4deg)}
 #decor .dboard .notes i:nth-child(2){background:#B9E4D0;transform:rotate(3deg)}#decor .dboard .notes i:nth-child(3){background:#BFD3FB}#decor .dboard .notes i:nth-child(4){background:#F9C6C0;transform:rotate(4deg)}
 #decor .dboard em{position:absolute;left:12%;right:12%;bottom:-9px;height:7px;border-radius:4px;background:#B7C2D6}
 @container (max-width:760px){#decor .dclock,#decor .dshelf{display:none}}
 @container (max-width:520px){#decor .dwin:last-of-type{display:none}}
-#rug{position:absolute;left:5%;right:5%;top:50%;bottom:2.5%;border-radius:28px;pointer-events:none;background:
+#rug{position:absolute;left:5%;right:5%;top:var(--rugtop,50%);height:var(--rugh,45%);border-radius:28px;pointer-events:none;background:
   repeating-linear-gradient(135deg,#0000 0 14px,#ffffff38 14px 15px),#C98F7A38;box-shadow:inset 0 0 0 5px #ffffff66,inset 0 0 0 7px #b0705b40}
-#stage::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(60% 40% at 50% 0%,#ffffff70,#0000 70%),linear-gradient(180deg,#0000 calc(30% - 18px),#6b5a3a1f calc(30% + 5px),#0000 calc(30% + 60px))}
 
-#stage{border-radius:20px;padding:0 .8rem;background:
+#stage{border-radius:20px;padding:8rem .8rem 0;background:
+  radial-gradient(60% 260px at 50% 0,#ffffff70,#0000 70%),
+  linear-gradient(180deg,#0000 calc(var(--wall,30%) - 18px),#6b5a3a1f calc(var(--wall,30%) + 5px),#0000 calc(var(--wall,30%) + 60px)),
   repeating-linear-gradient(90deg,#0000 0 6rem,#8a6a3c0f 6rem calc(6rem + 1px)),
-  linear-gradient(180deg,#E4ECF8 0,#E4ECF8 30%,#C7B08C 30%,#C7B08C calc(30% + 5px),#F3EADA calc(30% + 5px),#EFE3CE 100%);
-  box-shadow:inset 0 0 0 1px #17233d14}
+  linear-gradient(180deg,#E4ECF8 0,#E4ECF8 var(--wall,30%),#C7B08C var(--wall,30%),#C7B08C calc(var(--wall,30%) + 5px),#F3EADA calc(var(--wall,30%) + 5px),#EFE3CE 100%);
+  background-attachment:local;box-shadow:inset 0 0 0 1px #17233d14}
 .card{background:none;border-radius:0;overflow:visible;padding:0;display:flex;flex-direction:column;align-items:center;min-width:0}
 .card.busy,.card.think,.card.ask{box-shadow:none}.card::after{display:none}.card.away{opacity:1}
 .seat{position:relative;width:100%;max-width:15rem;aspect-ratio:4/3;flex:none}
@@ -268,6 +269,16 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
 .paper{display:none}.filed .paper{display:block}
 .busy .seat .face{animation:work .55s ease-in-out infinite alternate}.think .seat .face{animation:ponder 2.2s ease-in-out infinite}
 .rest .seat .face,.away .seat .face{filter:grayscale(.75) opacity(.7)}
+#stage{justify-content:flex-start}#stage>.top{margin-top:auto}#stage>.team{margin-bottom:auto}/* hết căn giữa kiểu cũ: nội dung dài hơn khung thì cuộn được, không bị cắt phần đầu */
+/* rảnh: nhân vật thở nhẹ; đang làm: màn hình hắt ánh sáng lên bàn */
+.ready .seat .face,.filed .seat .face{transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite}
+.actor:nth-child(2n) .seat .face{animation-delay:-1.1s}.actor:nth-child(3n) .seat .face{animation-delay:-2.2s}.actor:nth-child(5n) .seat .face{animation-duration:4.2s}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.8%) scale(1.012,1.02)}}
+.busy .seat::after,.think .seat::after,.ask .seat::after{content:"";position:absolute;left:52%;top:30%;width:56%;height:56%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--glow,var(--c)) 70%,#0000),#0000);animation:glow 2.4s ease-in-out infinite}
+.think .seat::after{--glow:var(--c);opacity:.7;animation-duration:3.4s}.ask .seat::after{--glow:var(--amber)}
+.busy .seat::before,.ask .seat::before{background:color-mix(in srgb,var(--glow,var(--c)) 30%,#0000);filter:blur(5px)}
+@keyframes glow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
 @keyframes type{0%,100%{transform:scaleX(.35)}50%{transform:scaleX(1)}}
 @keyframes work{to{transform:translateY(-2.5%)}}@keyframes ponder{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 .rest .seat::after,.away .seat::after{content:"z z z";position:absolute;left:46%;top:2%;font:700 .8rem/1 Georgia,serif;letter-spacing:.15em;color:#8A94A8;animation:zzz 2.4s ease-in-out infinite}
@@ -509,7 +520,7 @@ function buildStage(){
     (boss?$('#top'):$('#team')).append(d);
     nodes[id]=d;d.q={pill:d.querySelector('.pill'),doing:d.querySelector('.doing'),count:d.querySelector('.count'),face:d.querySelector('.face')};
   }
-  nodes.human.q.pill.hidden=true;$('#team').style.setProperty('--n',Math.max(names.length,1));layoutTeam();
+  nodes.human.q.pill.hidden=true;$('#team').style.setProperty('--n',Math.max(names.length,1));layoutTeam();layoutWall();
 }
 /* Chia đều các hàng: không để một thẻ lẻ rơi xuống hàng cuối (6 thẻ thành 3+3, 7 thẻ thành 4+3). */
 function layoutTeam(){const t=$('#team'),n=t.children.length,rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
@@ -518,6 +529,12 @@ function layoutTeam(){const t=$('#team'),n=t.children.length,rem=parseFloat(getC
 new ResizeObserver(()=>layoutTeam()).observe($('#team'));
 
 /* cửa sổ và đồng hồ theo giờ thật; bảng ghi tên team */
+/* tường cao đến ngang hàng Lead và Bạn; thảm phủ đúng khu thành viên, theo bố cục thật */
+function layoutWall(){const st=$('#stage'),t=$('#top'),m=$('#team');if(!t.offsetHeight)return;
+  st.style.setProperty('--sky',Math.round(t.offsetTop)+'px');st.style.setProperty('--wall',Math.round(t.offsetTop+t.offsetHeight*.5)+'px');
+  if(m.offsetHeight){st.style.setProperty('--rugtop',Math.round(m.offsetTop-14)+'px');st.style.setProperty('--rugh',Math.round(m.offsetHeight+22)+'px')}}
+new ResizeObserver(layoutWall).observe($('#stage'));new ResizeObserver(layoutWall).observe($('#team'));layoutWall();
+
 function tickDecor(){const d=$('#decor');if(!d)return;const t=new Date(),h=t.getHours()+t.getMinutes()/60;
   d.className=h>=6&&h<17?'':(h>=17&&h<19)||(h>=5&&h<6)?'dusk':'night';
   $('#clkH').setAttribute('transform','rotate('+((h%12)*30)+' 30 30)');$('#clkM').setAttribute('transform','rotate('+(t.getMinutes()*6)+' 30 30)')}

@@ -41,8 +41,8 @@
   ],
   "ba": [
    "mcp:fetch",
-   "skill:design-handoff",
    "skill:fix-bug",
+   "skill:plan-test",
    "skill:report-bug"
   ]
  }

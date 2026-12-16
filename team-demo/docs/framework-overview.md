@@ -34,7 +34,7 @@ Chạy trên Mac, dùng tài khoản Claude Subscription đã đăng nhập. Scr
 ```
 team-demo/                     khung chung, KHÔNG phải một team
 ├── CLAUDE.md                  quy tắc cho phiên làm việc ở thư mục khung
-├── README.md                  hướng dẫn demo (một phần đã lỗi thời, xem mục 8)
+├── README.md                  hướng dẫn dùng nhanh
 ├── core/                      MẪU team: mọi team mới sao chép từ đây
 │   ├── CLAUDE.md              rule chung của team (ngôn ngữ, báo cáo, nguồn, an toàn)
 │   ├── run-team.sh            điểm vào để chạy team
@@ -222,7 +222,6 @@ cd teams/my-team
 
 - Agent Teams là tính năng thử nghiệm của Claude Code. Mỗi lần chạy dùng hạn mức Subscription, tốn hơn phiên thường.
 - `core/` không có role mặc định, nhưng skill `core/.claude/skills/run-team` vẫn hướng dẫn lead dựng đội `researcher`, `writer`, `reviewer`. Team mới phải có `run-team` riêng (như `dev-team`) hoặc role trùng tên các role này.
-- `README.md` phần demo (dòng 3, 35, 37, 65, 67) còn mô tả đội 3 role đó, và `README.md`/`run-team.sh verify` còn nhắc `secret/do-not-edit.txt` mà hiện không còn file mồi này ở đâu dùng được.
 - Team đã tạo (`dev-team`, `qa-team`, `demo-team`) dùng bản `custom-ui.py` và `create-team` cũ hơn `core/` (xem sửa lỗi xoá skill và danh sách công cụ).
 - MCP server bạn thêm sẽ chạy lệnh trên máy khi team khởi động; chỉ thêm server tin cậy.
 - Tin nhắn chat và transcript nằm trên máy, không gửi ra ngoài.

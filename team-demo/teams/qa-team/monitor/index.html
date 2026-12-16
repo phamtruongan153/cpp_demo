@@ -269,6 +269,7 @@ dialog.form .in>p:last-child .btn{padding:.45rem 1.3rem}
 @media(max-width:620px){.boss .who-info{max-width:8rem}}
 .team{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.6rem .8rem;margin-top:clamp(2.4rem,7vh,4.5rem);padding-bottom:1.2rem}
 .bubble .doing{width:max-content;max-width:calc(100% + 1.6rem);-webkit-line-clamp:3}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent,#2563eb);font:inherit;text-decoration:underline;cursor:pointer}
 </style></head><body>
 <header class="bar"><h1><b>TEAM</b>Demo agent team</h1>
 <ol id="steps" aria-label="Tiến độ"><li><i></i>Giao việc</li><li><i></i>Nghiên cứu</li><li><i></i>Viết báo cáo</li><li><i></i>Kiểm tra</li><li><i></i>Hoàn tất</li></ol>
@@ -585,13 +586,13 @@ function impRender(){
   if(IMP.problems.length)h+='<ul class="imp-prob">'+IMP.problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>';
   for(const [k,t] of IMP_KIND){const rows=IMP.items.filter(i=>i.kind===k);if(!rows.length)continue;
     h+='<h4 class="imp-h">'+t+' <span>'+rows.length+'</span></h4>';
-    if(k==='mcp')h+='<p class="imp-warn">MCP chạy lệnh trên máy này khi team khởi động. Chỉ nhập khi bạn tin nguồn của file. Mặc định chưa chọn.</p>';
+    if(k==='mcp')h+='<p class="imp-warn">MCP chạy lệnh trên máy này khi team khởi động. Chỉ nhập khi bạn tin nguồn của file. Mặc định chưa chọn: hãy tick mục muốn nhập, hoặc <button type="button" class="linkbtn" data-all="mcp">chọn tất cả MCP</button>.</p>';
     h+=rows.map(i=>'<label class="imp-row '+i.status+'"><input type="checkbox" data-k="'+esc(i.key)+'"'+(i.status==='error'||k==='mcp'?'':' checked')+(i.status==='error'?' disabled':'')+'>'
       +'<span class="imp-main"><span class="t"><b>'+esc(i.name)+'</b><em class="st '+i.status+'">'+IMP_ST[i.status]+'</em></span>'
       +(i.desc?'<span class="d">'+esc(i.desc)+'</span>':'')+(i.detail?'<code>'+esc(i.detail)+'</code>':'')
       +(i.error?'<span class="e">'+esc(i.error)+'</span>':'')+i.warn.map(w=>'<span class="w">'+esc(w)+'</span>').join('')+'</span></label>').join('')}
   L.innerHTML=h;impCount()}
-function impCount(){const n=document.querySelectorAll('#impList input[data-k]:checked').length;$('#impGo').disabled=!n;$('#impGo').textContent=n?'Nhập '+n+' mục':'Nhập'}
+function impCount(){const n=document.querySelectorAll('#impList input[data-k]:checked').length;$('#impGo').disabled=!n;$('#impGo').textContent=n?'Nhập '+n+' mục':(IMP?'Tick mục cần nhập':'Nhập')}
 function impRead(f){
   if(!f)return;
   if(f.size>5e6){say('File quá lớn (tối đa 5 MB)',true);return}
@@ -608,6 +609,7 @@ for(const ev of['dragenter','dragover'])$('#drop').addEventListener(ev,e=>{e.pre
 for(const ev of['dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('over')});
 $('#drop').addEventListener('drop',e=>impRead(e.dataTransfer.files[0]));
 $('#impList').addEventListener('change',impCount);
+$('#impList').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.all){document.querySelectorAll('#impList input[data-k^="mcp:"]:not(:disabled)').forEach(x=>x.checked=true);impCount()}});
 $('#impGo').onclick=async()=>{
   const pick=[...document.querySelectorAll('#impList input[data-k]:checked')].map(x=>x.dataset.k);
   $('#impGo').disabled=true;

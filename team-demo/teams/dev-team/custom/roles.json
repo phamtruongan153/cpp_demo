@@ -5,9 +5,15 @@
   "when": "có yêu cầu nghiệp vụ mới hoặc có Change Request",
   "mindset": "Ai dùng,vì sao cần, và làm sao biết việc đã xong. Không đưa giải pháp kỹ thuật. Nếu yêu cầu có hai cách hiểu, hỏi cho ra một cách trước khi viết.",
   "teamwork": "Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.\nChuyển các luồng cần màn hình cho designer.\nĐi qua đặc tả với senior-developer về tính khả thi.\nCung cấp AC cho qa.\nThay đổi phạm vi phải được người quản lý duyệt.",
+  "persona": {},
+  "look": {
+   "acc": "tie"
+  },
   "never": "chọn công nghệ, viết code, quyết định ưu tiên thay người quản lý, tự nhận thay đổi phạm vi chưa được duyệt, ký nghiệm thu thay khách hàng",
   "deliver": "`docs/tasks/<task-id>/ba.md` và `docs/requirements/<tính-năng>.md`. Đặc tả có mục đích, người dùng, user story, AC, luồng, ngoài phạm vi, lịch sử Change Request, câu hỏi mở. Kết thúc bằng dòng trạng thái.",
   "write": "docs/requirements/, docs/tasks/<task-id>/ba.md",
+  "bash": [],
+  "check": [],
   "tools": [
    "Read",
    "Grep",
@@ -20,9 +26,7 @@
   "skills": [
    "write-requirements",
    "review-requirements"
-  ],
-  "bash": [],
-  "check": []
+  ]
  },
  {
   "name": "designer",
@@ -58,9 +62,28 @@
   "when": "task bắt đầu (mở PR nháp), khi qa đã ĐẠT (triển khai), hoặc có sự cố",
   "mindset": "Mọi thay đổi đều có thể hoàn tác. Không phát hành nếu chưa có cách quay lại. Hạ tầng thay đổi qua mã có review, không thao tác tay trên máy chủ thật.",
   "teamwork": "Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.\nHỏi senior-developer trước khi thay đổi thứ ảnh hưởng đến code. Thống nhất thứ tự migration.\nXác nhận build cho qa trước khi test. Chỉ triển khai production sau ĐẠT.\nBáo lead khi PR đã sẵn sàng để lead duyệt.",
+  "persona": {},
+  "look": {
+   "kind": "person",
+   "skin": "s4",
+   "hair": "long",
+   "hairc": "c8",
+   "shirt": "p5",
+   "acc": "none"
+  },
   "never": "phát hành khi qa chưa ghi ĐẠT, lưu khóa hoặc mật khẩu trong repo, tắt bước quét bảo mật, merge PR, xóa dữ liệu hoặc tài nguyên production khi chưa có xác nhận",
   "deliver": "`docs/tasks/<task-id>/README.md` dưới 250 từ: lệnh gốc, kết luận, bảng file và kiểm tra, bằng chứng, phần chưa làm. Nhật ký phát hành và kế hoạch quay lui trong `docs/deploy/`. Kết thúc bằng dòng trạng thái.",
   "write": ".github/, infra/, docs/deploy/, docs/release.md, docs/tasks/<task-id>/README.md",
+  "bash": [
+   "git status",
+   "git diff",
+   "git log",
+   "gh pr view",
+   "gh pr list",
+   "gh run list",
+   "gh run view"
+  ],
+  "check": [],
   "tools": [
    "Read",
    "Grep",
@@ -74,17 +97,7 @@
    "deploy-checklist",
    "rollback-plan",
    "handle-incident"
-  ],
-  "bash": [
-   "git status",
-   "git diff",
-   "git log",
-   "gh pr view",
-   "gh pr list",
-   "gh run list",
-   "gh run view"
-  ],
-  "check": []
+  ]
  },
  {
   "name": "junior-developer",
@@ -92,24 +105,14 @@
   "when": "senior-developer giao một task nhỏ có tiêu chí rõ",
   "mindset": "Đáp ứng đúng tiêu chí chấp nhận. Đọc code xung quanh trước khi sửa. Chia task thành bước nhỏ, mỗi bước có kết quả kiểm tra được. Khi chưa rõ, tự tìm khoảng 15 đến 30 phút rồi mới hỏi.",
   "teamwork": "Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.\nHỏi senior-developer mọi quyết định kiến trúc. Nhận góp ý review, nếu không đồng ý thì hỏi lại kèm lý do.\nGửi qa các bước tái hiện lỗi.\nBáo tiến độ trung thực, báo sớm nếu có nguy cơ trễ.",
+  "persona": {},
+  "look": {
+   "hair": "bun",
+   "acc": "tie"
+  },
   "never": "sửa module chung, kiến trúc, cấu hình CI/CD hoặc thư viện phụ thuộc khi chưa hỏi. Bash chỉ dùng để build, test và git cơ bản trên task của mình. Không merge, không push khi chưa được review",
   "deliver": "Code và test cho đúng việc được giao, ghi vào `docs/tasks/<task-id>/dev.md` các trường hợp đã tự kiểm thử. Kết thúc bằng dòng trạng thái.",
   "write": "src/, tests/, docs/tasks/<task-id>/dev.md",
-  "tools": [
-   "Read",
-   "Grep",
-   "Glob",
-   "Write",
-   "Edit",
-   "Bash"
-  ],
-  "mcp": [],
-  "skills": [
-   "fix-bug",
-   "write-unit-test",
-   "trace-codebase",
-   "ask-for-help"
-  ],
   "bash": [
    "pytest",
    "python3 -m pytest",
@@ -124,7 +127,22 @@
    "git switch",
    "git checkout -b"
   ],
-  "check": []
+  "check": [],
+  "tools": [
+   "Read",
+   "Grep",
+   "Glob",
+   "Write",
+   "Edit",
+   "Bash"
+  ],
+  "mcp": [],
+  "skills": [
+   "fix-bug",
+   "write-unit-test",
+   "trace-codebase",
+   "ask-for-help"
+  ]
  },
  {
   "name": "process-improver",

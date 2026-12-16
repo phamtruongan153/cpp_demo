@@ -7,7 +7,7 @@
 Mọi thứ user chỉnh ghi vào custom/; không file mặc định nào trong .claude/ bị sửa.
 Chỉ nghe ở 127.0.0.1, không gửi gì ra ngoài.
 """
-import base64, json, re, secrets, shlex, shutil, subprocess, sys, threading, webbrowser
+import base64, html, json, re, secrets, shlex, shutil, subprocess, sys, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -22,6 +22,7 @@ CUSTOM = ROOT / "custom"
 SKILLS, AGENTS = CUSTOM / "skills", CUSTOM / "agents"
 RULES, TEAM, ROLES = CUSTOM / "rules.md", CUSTOM / "team.md", CUSTOM / "roles.json"
 MCP, OVERRIDES = CUSTOM / "mcp.json", CUSTOM / "overrides.json"
+CAST = CUSTOM / "cast.json"  # ngoại hình và tính cách của Lead và của người dùng ("Bạn")
 RESULTS = ROOT / "results"
 PAGE_FILE = ROOT / "monitor" / "index.html"
 MANIFEST = ROOT / ".claude" / "defaults.sha256"
@@ -116,7 +117,7 @@ def state():
     mine = custom_skills()
     return {"rules": RULES.read_text(encoding="utf-8") if RULES.exists() else EMPTY_RULES,
             "skills": mine, "defaultSkills": sorted(d_skills), "roles": load_roles(), "defaultRoles": sorted(d_agents),
-            "tools": TOOLS, "persona": persona_options(), "allSkills": sorted(d_skills | {s["name"] for s in mine}),
+            "cast": load_cast(), "tools": TOOLS, "persona": persona_options(), "allSkills": sorted(d_skills | {s["name"] for s in mine}),
             "mcp": [{"name": n, "command": c.get("command", ""), "args": c.get("args", [])} for n, c in servers().items()]}
 
 
@@ -232,6 +233,36 @@ PERSONA = {
 }
 
 
+# Câu mẫu theo tình huống cho từng giọng ("" là chưa chọn giọng) và một câu thêm cho từng tính cách.
+SCENES = [("take", "Nhận việc"), ("hand", "Bàn giao"), ("back", "Trả lại"), ("report", "Báo cáo")]
+LINES = {
+    "": {"take": "Đã nhận việc, sẽ báo khi xong.", "hand": "Đã xong phần này, chuyển cho người tiếp theo.",
+         "back": "Trả lại phần này: dòng 12 chưa có nguồn, cần bổ sung.", "report": "Việc đã xong, số liệu đều có nguồn."},
+    "formal": {"take": "Dạ, em đã nhận việc. Em sẽ bắt đầu ngay và báo lại khi xong ạ.",
+               "hand": "Dạ, em xin bàn giao phần của em để anh/chị kiểm tra tiếp ạ.",
+               "back": PERSONA["voices"]["formal"][1],
+               "report": "Dạ, em xin báo cáo: phần việc đã hoàn tất, nguồn từng số liệu em đã ghi đầy đủ ạ."},
+    "friendly": {"take": "Ok, mình nhận việc nhé. Xong là mình báo ngay.",
+                 "hand": "Mình làm xong phần này rồi, bạn xem tiếp giúp mình nha.",
+                 "back": PERSONA["voices"]["friendly"][1],
+                 "report": "Mình báo cáo nhé: xong hết rồi, số liệu nào cũng có nguồn."},
+    "genz": {"take": "Ok nha, em nhận việc liền. Xong em báo anh ngay 👌",
+             "hand": "Em xong phần em rồi nha, qua lượt anh check giúp em cái 🙏",
+             "back": PERSONA["voices"]["genz"][1],
+             "report": "Báo cáo nha: xong hết rồi, nguồn em ghi đủ luôn, ổn áp ạ."},
+    "direct": {"take": "Nhận việc. Làm ngay, xong báo.", "hand": "Xong phần này. Chuyển người kế tiếp.",
+               "back": PERSONA["voices"]["direct"][1], "report": "Đã xong. Số liệu có nguồn đầy đủ."},
+    "humor": {"take": "Nhận việc! Ly cà phê chưa nguội là mình xong rồi nhé.",
+              "hand": "Phần của mình xong, đến lượt bạn rồi, nhẹ tay thôi nhé.",
+              "back": PERSONA["voices"]["humor"][1],
+              "report": "Báo cáo đây: việc xong, nguồn đủ, và không có lỗi nào bị giấu dưới thảm."},
+}
+TRAIT_LINES = {"careful": "Đã kiểm lại hai lần.", "fast": "Làm xong ngay.", "curious": "Chỗ nào chưa rõ thì hỏi liền.",
+               "demanding": "Còn thiếu chỗ nào sẽ nêu đủ từng chỗ.", "calm": "Từ từ, xử lý từng bước.",
+               "upbeat": "Phần làm được rất tốt.", "skeptic": "Số liệu này nguồn ở đâu?",
+               "thoughtful": "Đã ghi sẵn lưu ý cho người nhận."}
+
+
 def clean_look(raw):
     """Ngoại hình nhân vật. Chỉ là khóa ngắn (chữ thường, số) để web tra bảng màu và kiểu; không bao giờ chèn vào HTML."""
     if not isinstance(raw, dict):
@@ -243,7 +274,8 @@ def clean_look(raw):
 def persona_options():
     """Phần web cần để vẽ khung chọn tính cách (nhãn và câu mẫu); câu mô tả cho agent ở lại phía máy chủ."""
     return {"voices": [{"key": k, "label": v[0], "sample": v[1]} for k, v in PERSONA["voices"].items()],
-            "traits": [{"key": k, "label": v[0]} for k, v in PERSONA["traits"].items()]}
+            "traits": [{"key": k, "label": v[0], "line": TRAIT_LINES.get(k, "")} for k, v in PERSONA["traits"].items()],
+            "scenes": [{"key": k, "label": v} for k, v in SCENES], "lines": LINES}
 
 
 def clean_persona(raw):
@@ -272,17 +304,34 @@ def clean_persona(raw):
     note = " ".join(str(raw.get("text") or "").split())
     if note:
         out["text"] = note[:500]
+    # Giọng đọc thành tiếng (do trình duyệt đọc): chỉ để nghe, không vào file agent.
+    tts = "".join(ch for ch in str(raw.get("tts_voice") or "") if ch.isprintable()).strip()
+    if tts:
+        out["tts_voice"] = tts[:80]
+    for key in ("tts_pitch", "tts_rate"):
+        try:
+            level = int(raw.get(key) or 3)
+        except (TypeError, ValueError):
+            level = 3
+        if level != 3 and 1 <= level <= 5:
+            out[key] = level
     return out
+
+
+def spoken_style(persona):
+    """Phần tính cách thật sự ảnh hưởng cách nói của agent (không tính cài đặt giọng đọc)."""
+    return {k: v for k, v in clean_persona(persona).items() if not k.startswith("tts_")}
 
 
 def persona_lines(persona):
     """Mục Personality của file agent, rỗng khi không chọn gì."""
-    p = clean_persona(persona)
+    p = spoken_style(persona)
     if not p:
         return []
     lines = ["**Personality:**"]
     if p.get("voice"):
         lines.append("- Voice: " + PERSONA["voices"][p["voice"]][2])
+        lines.append("- Examples of how you sound (style only: never copy them word for word, and never repeat their details; talk about the real task): " + " / ".join(f"\"{LINES[p['voice']][k]}\"" for k in ("take", "back")))
     if p.get("traits"):
         lines += ["- " + PERSONA["traits"][k][1] for k in p["traits"]]
     for key in ("strict", "brief"):
@@ -339,15 +388,61 @@ def write_team():
     write_index(roles)
 
 
+def load_cast():
+    """Ngoại hình và tính cách của Lead và của người dùng: {"lead": {look, persona}, "human": {look, persona}}."""
+    raw = read_json(CAST, {})
+    out = {}
+    for who in ("lead", "human"):
+        item = raw.get(who) if isinstance(raw, dict) else None
+        item = item if isinstance(item, dict) else {}
+        out[who] = {"look": clean_look(item.get("look")), "persona": clean_persona(item.get("persona"))}
+    return out
+
+
+def save_cast(body):
+    who = body.get("who")
+    if who not in ("lead", "human"):
+        raise ValueError("Chỉ chỉnh được Lead hoặc Bạn")
+    cast = load_cast()
+    cast[who] = {"look": clean_look(body.get("look")), "persona": clean_persona(body.get("persona"))}
+    write_json(CAST, cast)
+    write_index(load_roles())
+
+
+def cast_lines():
+    """Mục tính cách của lead và cách người dùng muốn được nói chuyện, nối vào custom/team.md (CLAUDE.md đã nạp file này)."""
+    cast, lines = load_cast(), []
+    lead = persona_lines(cast["lead"]["persona"])
+    if lead:
+        lines += ["**Lead personality** (how you, the lead, talk to the user and to teammates):"] + [x.replace("to teammates and the lead,", "to the user and teammates,") for x in lead[1:]]
+    p = spoken_style(cast["human"]["persona"])
+    if p:
+        lines += ["**The user's style** (the person who gives you tasks; adapt how you talk to them):"]
+        if p.get("voice"):
+            lines.append("- How the user likes to be talked to: " + PERSONA["voices"][p["voice"]][2])
+        if p.get("traits"):
+            lines.append("- The user is: " + ", ".join(PERSONA["traits"][k][0] for k in p["traits"]) + ".")
+        if p.get("brief"):
+            lines.append("- " + PERSONA["brief"][p["brief"]])
+        if p.get("catch"):
+            lines.append(f"- The user often says: \"{p['catch']}\".")
+        if p.get("text"):
+            lines.append("- " + p["text"])
+        lines += ["- This only changes how you talk to the user. It never changes the rules, the markers or the report format.", ""]
+    return ["# Tính cách (lớp project)", ""] + lines if lines else []
+
+
 def write_index(roles):
     if not roles:
-        TEAM.write_text(EMPTY_TEAM, encoding="utf-8")
-        return
-    lines = ["# Thành viên thêm (lớp project)", "",
-             "Ngoài `researcher`, `writer` và `reviewer`, lead tạo thêm các teammate dưới đây khi điều kiện giao việc đúng. "
-             "Tên và agent type của teammate là tên role.", ""]
-    lines += [f"- `{r['name']}`: {r['description']} Giao khi: {r['when'] or 'lead thấy cần'}." for r in roles]
-    TEAM.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        body = EMPTY_TEAM
+    else:
+        lines = ["# Thành viên thêm (lớp project)", "",
+                 "Ngoài `researcher`, `writer` và `reviewer`, lead tạo thêm các teammate dưới đây khi điều kiện giao việc đúng. "
+                 "Tên và agent type của teammate là tên role.", ""]
+        lines += [f"- `{r['name']}`: {r['description']} Giao khi: {r['when'] or 'lead thấy cần'}." for r in roles]
+        body = "\n".join(lines) + "\n"
+    extra = cast_lines()
+    TEAM.write_text(body + ("\n" + "\n".join(extra) if extra else ""), encoding="utf-8")
 
 
 # Các mục văn bản của một role có thể sửa thẳng trong custom/agents/<role>.md: web đọc lại chúng vào roles.json.
@@ -532,7 +627,7 @@ def say(body):
 
 ACTIONS = {"/api/say": say, "/api/rules": save_rules, "/api/skill": save_skill, "/api/skill/delete": delete_skill,
            "/api/role": save_role, "/api/role/delete": delete_role, "/api/mcp": save_mcp, "/api/mcp/delete": delete_mcp,
-           "/api/toggle": toggle}
+           "/api/toggle": toggle, "/api/cast": save_cast}
 NO_SYNC = {"/api/rules", "/api/say"}
 
 
@@ -547,14 +642,14 @@ def apply_layer():
 def roster():
     _, d_agents = defaults()
     out = [{"name": "lead", "custom": False}]
-    out += [{"name": n, "custom": False} for n in sorted(d_agents)] + [{"name": r["name"], "custom": True, "look": r.get("look") or {}} for r in load_roles()]
+    out += [{"name": n, "custom": False} for n in sorted(d_agents)] + [{"name": r["name"], "custom": True, "look": r.get("look") or {}, "persona": r.get("persona") or {}} for r in load_roles()]
     return out
 
 
 def watch(session_id):
     current = events.run(session_id)
     result = {"sessions": events.sessions(), "roster": roster(), "off": read_json(OVERRIDES, {}).get("off", {}),
-              "files": result_files(), "gate": gate_lines()}
+              "files": result_files(), "gate": gate_lines(), "cast": load_cast()}
     if current:
         snap = current.snapshot()
         start = snap.get("start") or 0
@@ -680,7 +775,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {"error": "Chỉ mở từ máy này"})
         url = urlparse(self.path)
         if url.path == "/":
-            return self.send(200, PAGE_FILE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN), "text/html")
+            return self.send(200, PAGE_FILE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN).replace("__TEAM__", html.escape(ROOT.name)), "text/html")
         if self.headers.get("X-Token") != TOKEN:
             return self.send(403, {"error": "Không có quyền"})
         query = parse_qs(url.query)

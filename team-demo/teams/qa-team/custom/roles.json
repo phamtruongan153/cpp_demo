@@ -5,9 +5,26 @@
   "when": "Có test case P1 lặp lại cần tự động hóa, hoặc bộ test tự động cần sửa vì giao diện hay API đổi.",
   "mindset": "Test lúc đỏ lúc xanh là test lỗi. Chỉ tin kết quả mình đã chạy lại ba lần. Test phải độc lập, tự dọn dữ liệu.",
   "teamwork": "Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.\n- Nhận `[BÀN GIAO]` từ `test-analyst`. Case mơ hồ hoặc thiếu dữ liệu: `[TRẢ LẠI]` kèm danh sách chỗ thiếu.\n- Test đỏ do code sản phẩm: không sửa, gửi `[BÀN GIAO]` cho `bug-triager` kèm log và lệnh chạy.\n- Xong và xanh ổn định: `[BÀN GIAO]` cho `test-executor` kèm lệnh chạy và kết quả.",
+  "persona": {
+   "voice": "formal",
+   "traits": [
+    "thoughtful"
+   ],
+   "catch": "đưa cho bố",
+   "text": "ok"
+  },
   "never": "Sửa code sản phẩm để test qua. Xóa hoặc bỏ qua test đang lỗi. Báo \"đạt\" khi chưa chạy.",
   "deliver": "Test trong `tests/` và `docs/test-reports/<tính-năng>-auto.md` ghi lệnh chạy, số đạt, số lỗi. Kết thúc bằng dòng trạng thái.",
   "write": "tests/, docs/test-reports/",
+  "bash": [
+   "pytest",
+   "python3 -m pytest",
+   "npm test",
+   "git status",
+   "git diff",
+   "git log"
+  ],
+  "check": [],
   "tools": [
    "Read",
    "Grep",
@@ -43,7 +60,9 @@
   "skills": [
    "report-bug",
    "verify-fix"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "release-reporter",
@@ -65,7 +84,9 @@
   "mcp": [],
   "skills": [
    "release-check"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "test",
@@ -85,7 +106,9 @@
   "mcp": [
    "fetch"
   ],
-  "skills": []
+  "skills": [],
+  "bash": [],
+  "check": []
  },
  {
   "name": "test-analyst",
@@ -109,7 +132,9 @@
    "review-test-basis",
    "plan-test",
    "write-test-cases"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "test-executor",
@@ -133,6 +158,15 @@
   "skills": [
    "explore-test",
    "verify-fix"
-  ]
+  ],
+  "bash": [
+   "pytest",
+   "python3 -m pytest",
+   "npm test",
+   "git status",
+   "git diff",
+   "git log"
+  ],
+  "check": []
  }
 ]

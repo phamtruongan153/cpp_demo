@@ -20,7 +20,9 @@
   "skills": [
    "write-requirements",
    "review-requirements"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "designer",
@@ -46,7 +48,9 @@
    "design-flow",
    "design-system-check",
    "design-handoff"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "devops",
@@ -70,7 +74,17 @@
    "deploy-checklist",
    "rollback-plan",
    "handle-incident"
-  ]
+  ],
+  "bash": [
+   "git status",
+   "git diff",
+   "git log",
+   "gh pr view",
+   "gh pr list",
+   "gh run list",
+   "gh run view"
+  ],
+  "check": []
  },
  {
   "name": "junior-developer",
@@ -80,7 +94,7 @@
   "teamwork": "Hand your work to the next teammate with `[BÀN GIAO]`. Check what you receive: good is `[ĐẠT]`, not good goes back to its author with `[TRẢ LẠI]` and the exact problems, until it is good.\nOnly the last teammate of the chain reports to the lead: result, source, what is missing.\nUnsure? Ask the teammate who owns the question, the lead only if nobody does. Never guess a number.\nHỏi senior-developer mọi quyết định kiến trúc. Nhận góp ý review, nếu không đồng ý thì hỏi lại kèm lý do.\nGửi qa các bước tái hiện lỗi.\nBáo tiến độ trung thực, báo sớm nếu có nguy cơ trễ.",
   "never": "sửa module chung, kiến trúc, cấu hình CI/CD hoặc thư viện phụ thuộc khi chưa hỏi. Bash chỉ dùng để build, test và git cơ bản trên task của mình. Không merge, không push khi chưa được review",
   "deliver": "Code và test cho đúng việc được giao, ghi vào `docs/tasks/<task-id>/dev.md` các trường hợp đã tự kiểm thử. Kết thúc bằng dòng trạng thái.",
-  "write": "src/, tests/, docs/tasks/<task-id>/dev.md (chỉ trong phạm vi được giao)",
+  "write": "src/, tests/, docs/tasks/<task-id>/dev.md",
   "tools": [
    "Read",
    "Grep",
@@ -95,7 +109,22 @@
    "write-unit-test",
    "trace-codebase",
    "ask-for-help"
-  ]
+  ],
+  "bash": [
+   "pytest",
+   "python3 -m pytest",
+   "npm test",
+   "npm run build",
+   "make test",
+   "git status",
+   "git diff",
+   "git log",
+   "git add",
+   "git commit",
+   "git switch",
+   "git checkout -b"
+  ],
+  "check": []
  },
  {
   "name": "process-improver",
@@ -117,7 +146,9 @@
   "skills": [
    "retro-cycle",
    "log-recurring-error"
-  ]
+  ],
+  "bash": [],
+  "check": []
  },
  {
   "name": "qa",
@@ -142,7 +173,16 @@
    "plan-test",
    "report-bug",
    "release-check"
-  ]
+  ],
+  "bash": [
+   "pytest",
+   "python3 -m pytest",
+   "npm test",
+   "git status",
+   "git diff",
+   "git log"
+  ],
+  "check": []
  },
  {
   "name": "senior-developer",
@@ -168,6 +208,26 @@
    "implement-feature",
    "refactor-safely",
    "review-code"
-  ]
+  ],
+  "bash": [
+   "pytest",
+   "python3 -m pytest",
+   "npm test",
+   "npm run build",
+   "make test",
+   "git status",
+   "git diff",
+   "git log",
+   "git add",
+   "git commit",
+   "git switch",
+   "git checkout -b",
+   "git push origin",
+   "gh pr create",
+   "gh pr view",
+   "gh pr list",
+   "gh pr ready"
+  ],
+  "check": []
  }
 ]

@@ -22,7 +22,7 @@ OVERRIDES = ROOT / "custom" / "overrides.json"
 MCP_FILE = ROOT / "custom" / "mcp.json"
 SETTINGS = ROOT / ".claude" / "team.settings.json"
 GENERATED = ROOT / ".chat" / "team.settings.json"
-TOOLS = ("Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch", "SendMessage")
+TOOLS = ("Read", "Grep", "Glob", "Write", "Edit", "Bash", "WebSearch", "WebFetch", "SendMessage")
 NAME = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
 
 

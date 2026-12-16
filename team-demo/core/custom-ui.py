@@ -116,7 +116,7 @@ def state():
     mine = custom_skills()
     return {"rules": RULES.read_text(encoding="utf-8") if RULES.exists() else EMPTY_RULES,
             "skills": mine, "defaultSkills": sorted(d_skills), "roles": load_roles(), "defaultRoles": sorted(d_agents),
-            "tools": TOOLS, "allSkills": sorted(d_skills | {s["name"] for s in mine}),
+            "tools": TOOLS, "persona": persona_options(), "allSkills": sorted(d_skills | {s["name"] for s in mine}),
             "mcp": [{"name": n, "command": c.get("command", ""), "args": c.get("args", [])} for n, c in servers().items()]}
 
 
@@ -198,6 +198,104 @@ def prune_off(item):
         write_json(OVERRIDES, data)
 
 
+# ---------- tính cách ----------
+# Mỗi lựa chọn là một câu mô tả gắn vào mục Personality của file agent. Chỉ đổi cách nói và mức khắt khe.
+PERSONA = {
+    "voices": {
+        "formal": ("Lịch sự, trang trọng", "Dạ, em xin trả lại phần này: dòng 12 chưa có nguồn. Anh/chị vui lòng bổ sung giúp em ạ.",
+                   "Speak politely and formally: address people respectfully (anh/chị, dạ, vâng), full sentences, no slang."),
+        "friendly": ("Thân thiện", "Mình trả lại phần này nhé: dòng 12 chưa có nguồn, bạn bổ sung giúp mình nha.",
+                     "Speak warmly and simply, like a helpful colleague: short friendly sentences, 'nhé' or 'nha' now and then."),
+        "genz": ("Gen Z thân thiện", "Ok để em check liền nha. Dòng 12 chưa có nguồn á, anh bổ sung giúp em cái nha 🙏",
+                 "Speak casually like a young Vietnamese colleague (Gen Z): short, light slang (ok, ổn áp, check liền, nha), at most one emoji per message. Never be rude."),
+        "direct": ("Thẳng, ngắn gọn", "Trả lại. Dòng 12 thiếu nguồn. Bổ sung rồi gửi lại.",
+                   "Speak directly: state the point first in one or two short sentences, no filler or small talk."),
+        "humor": ("Hài hước nhẹ", "Phần này đẹp rồi, chỉ thiếu mỗi cái nguồn ở dòng 12 thôi. Bổ sung giúp mình, mình duyệt liền nhé.",
+                  "Add a little light humor, at most one light joke per message. Never joke about a person's mistake or about the user."),
+    },
+    "traits": {
+        "careful": ("Cẩn thận", "Careful: double-check before you hand over, and list what you checked."),
+        "fast": ("Nhanh gọn", "Fast and concise: take the shortest path that still meets the order."),
+        "curious": ("Hay hỏi", "Curious: when something is unclear, ask early the teammate who owns the question."),
+        "demanding": ("Khó tính", "Demanding: do not accept work that only mostly meets the order; name each gap."),
+        "calm": ("Điềm tĩnh", "Calm: stay even-tempered when work comes back or someone disagrees; explain, do not argue."),
+        "upbeat": ("Lạc quan", "Upbeat: say what is good before you point out what is wrong."),
+        "skeptic": ("Hoài nghi", "Skeptical: do not believe a claim without its source; ask for the evidence."),
+        "thoughtful": ("Chu đáo", "Thoughtful: tell the next teammate what they need to know, so they do not have to ask."),
+    },
+    "strict": {1: "Review leniently: send work back only for blocking problems and mention minor ones in passing.",
+               2: "Review fairly leniently: send work back for real problems, let small style points go.",
+               4: "Review strictly: send work back for every problem that affects correctness or the order.",
+               5: "Review very strictly: send work back for any deviation from the order, however small, with exact details."},
+    "brief": {1: "Keep every message to one or two sentences.", 2: "Keep messages short.",
+              4: "Give reasons and a little detail in messages.", 5: "Explain thoroughly, with reasons and an example when it helps."},
+}
+
+
+def clean_look(raw):
+    """Ngoại hình nhân vật. Chỉ là khóa ngắn (chữ thường, số) để web tra bảng màu và kiểu; không bao giờ chèn vào HTML."""
+    if not isinstance(raw, dict):
+        return {}
+    return {k: str(raw[k]) for k in ("kind", "skin", "hair", "hairc", "shirt", "acc")
+            if re.fullmatch(r"[a-z0-9]{1,12}", str(raw.get(k) or ""))}
+
+
+def persona_options():
+    """Phần web cần để vẽ khung chọn tính cách (nhãn và câu mẫu); câu mô tả cho agent ở lại phía máy chủ."""
+    return {"voices": [{"key": k, "label": v[0], "sample": v[1]} for k, v in PERSONA["voices"].items()],
+            "traits": [{"key": k, "label": v[0]} for k, v in PERSONA["traits"].items()]}
+
+
+def clean_persona(raw):
+    """Giữ lại chỉ giá trị hợp lệ; mức 3 (giữa) và ô trống không lưu."""
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    if raw.get("voice") in PERSONA["voices"]:
+        out["voice"] = raw["voice"]
+    traits = []
+    for key in raw.get("traits") or []:
+        if key in PERSONA["traits"] and key not in traits:
+            traits.append(key)
+    if traits:
+        out["traits"] = traits[:3]
+    for key in ("strict", "brief"):
+        try:
+            level = int(raw.get(key) or 3)
+        except (TypeError, ValueError):
+            level = 3
+        if level != 3 and 1 <= level <= 5:
+            out[key] = level
+    catch = " ".join(str(raw.get("catch") or "").split())
+    if catch:
+        out["catch"] = catch[:80]
+    note = " ".join(str(raw.get("text") or "").split())
+    if note:
+        out["text"] = note[:500]
+    return out
+
+
+def persona_lines(persona):
+    """Mục Personality của file agent, rỗng khi không chọn gì."""
+    p = clean_persona(persona)
+    if not p:
+        return []
+    lines = ["**Personality:**"]
+    if p.get("voice"):
+        lines.append("- Voice: " + PERSONA["voices"][p["voice"]][2])
+    if p.get("traits"):
+        lines += ["- " + PERSONA["traits"][k][1] for k in p["traits"]]
+    for key in ("strict", "brief"):
+        if p.get(key):
+            lines.append("- " + PERSONA[key][p[key]])
+    if p.get("catch"):
+        lines.append(f"- Catchphrase: you may say \"{p['catch']}\" now and then, not in every message.")
+    if p.get("text"):
+        lines.append("- " + p["text"])
+    lines.append("- Personality only changes how you talk and how strict your review is. It never changes your Never line, the markers `[BÀN GIAO]`, `[ĐẠT]`, `[TRẢ LẠI]`, `[KẸT]`, the report format, or the rule that every number has a source. Use it in messages to teammates and the lead, not inside the files you deliver.")
+    return lines + [""]
+
+
 def agent_file(role):
     """File agent theo khuôn của CCP: You are..., Mindset, Skills, Teamwork, Never, Deliver."""
     tools = [t for t in TOOLS if t in role["tools"]] or ["Read"]
@@ -211,6 +309,7 @@ def agent_file(role):
     lines += ["model: sonnet", "color: purple", "---",
               f"You are the **{role['name']}**. {role['description']}", "",
               f"**Mindset:** {role['mindset']}", ""]
+    lines += persona_lines(role.get("persona"))
     if role["skills"]:
         lines += ["**Skills:** use " + ", ".join(f"`{x}`" for x in role["skills"]) + ".", ""]
     team = [x.strip(" -*") for x in role.get("teamwork", "").splitlines() if x.strip(" -*")]
@@ -345,6 +444,8 @@ def save_role(body):
             "when": " ".join(text(body.get("when"), "Giao khi", 300, required=False).split()),
             "mindset": " ".join(text(body.get("mindset"), "Tư duy", 1000).split()),
             "teamwork": text(body.get("teamwork"), "Phối hợp", 1500, required=False) or DEFAULT_TEAMWORK,
+            "persona": clean_persona(body.get("persona")),
+            "look": clean_look(body.get("look")),
             "never": " ".join(text(body.get("never"), "Không được làm", 500, required=False).split()),
             "deliver": " ".join(text(body.get("deliver"), "Nộp gì", 500, required=False).split()),
             "write": " ".join(text(body.get("write"), "Ghi vào", 300, required=False).split()),
@@ -446,7 +547,7 @@ def apply_layer():
 def roster():
     _, d_agents = defaults()
     out = [{"name": "lead", "custom": False}]
-    out += [{"name": n, "custom": False} for n in sorted(d_agents)] + [{"name": r["name"], "custom": True} for r in load_roles()]
+    out += [{"name": n, "custom": False} for n in sorted(d_agents)] + [{"name": r["name"], "custom": True, "look": r.get("look") or {}} for r in load_roles()]
     return out
 
 

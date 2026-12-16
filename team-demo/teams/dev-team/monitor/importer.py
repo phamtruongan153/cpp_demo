@@ -22,7 +22,8 @@ MAX_TOTAL = 6_000_000     # tổng dung lượng sau giải nén (chống zip bo
 SECTIONS = {"vai trò": "description", "role": "description", "mô tả": "description", "description": "description",
             "lead giao việc khi": "when", "when": "when", "mindset": "mindset", "teamwork": "teamwork",
             "never": "never", "deliver": "deliver", "được ghi vào": "write", "write": "write",
-            "lệnh bash": "bash", "bash": "bash", "lệnh nghiệm thu": "check", "check": "check"}
+            "lệnh bash": "bash", "bash": "bash", "lệnh nghiệm thu": "check", "check": "check",
+            "tính cách": "persona_text", "personality": "persona_text", "persona": "persona_text"}
 
 
 def front(text):
@@ -69,6 +70,18 @@ def role_from(head, body, fallback_name):
     if not pairs and intro:      # file agent thường, không có mục: cả thân là cách nghĩ
         got["mindset"] = intro
     role.update(got)
+    note = " ".join(str(role.pop("persona_text", "")).split())
+    persona = {k: v for k, v in (("voice", head.get("voice", "")), ("catch", head.get("catch", "")), ("text", note)) if v}
+    if head.get("traits"):
+        persona["traits"] = items(head["traits"])
+    for key in ("strict", "brief"):
+        if str(head.get(key, "")).isdigit():
+            persona[key] = int(head[key])
+    if persona:
+        role["persona"] = persona
+    look = dict(x.split("=", 1) for x in str(head.get("look", "")).split() if "=" in x)
+    if look:
+        role["look"] = look
     if not role["description"]:
         role["description"] = " ".join(got.get("description", "").split())
     role.setdefault("mindset", role["description"])

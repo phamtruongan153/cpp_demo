@@ -1,0 +1,31 @@
+{
+ "lead": {
+  "look": {
+   "kind": "person",
+   "skin": "s2",
+   "hair": "bald",
+   "hairc": "c1",
+   "shirt": "p6",
+   "acc": "tie"
+  },
+  "persona": {}
+ },
+ "human": {
+  "look": {
+   "kind": "person",
+   "skin": "s5",
+   "hair": "short",
+   "hairc": "c2",
+   "shirt": "p3",
+   "acc": "none"
+  },
+  "persona": {
+   "voice": "formal",
+   "traits": [
+    "thoughtful"
+   ],
+   "strict": 5,
+   "brief": 5
+  }
+ }
+}

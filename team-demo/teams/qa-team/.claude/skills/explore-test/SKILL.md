@@ -3,7 +3,6 @@ name: explore-test
 description: "Test thăm dò theo phiên có mục tiêu và thời gian, để tìm lỗi mà test case không bắt được. Dùng sau khi test case chạy xong."
 ---
 # Test thăm dò (explore-test)
-
 Ghi vào `docs/test-reports/<tính-năng>-explore.md`. Làm 5 bước:
 
 1. Đặt hiến chương một câu: "Khám phá <khu vực> bằng <cách> để tìm <rủi ro>". Giới hạn 30 đến 60 phút.
